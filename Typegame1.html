@@ -1980,6 +1980,188 @@
             
             document.getElementById('logout-from-settings').addEventListener('click', logout);
         }
+                // 在 Typegame1.html 的 script 标签内添加以下代码：
+
+        // API服务类
+        class ApiService {
+            constructor() {
+                this.baseURL = 'http://localhost:5000/api'; // 后端API地址
+                this.token = localStorage.getItem('authToken');
+            }
+
+            setToken(token) {
+                this.token = token;
+                localStorage.setItem('authToken', token);
+            }
+
+            removeToken() {
+                this.token = null;
+                localStorage.removeItem('authToken');
+            }
+
+            async request(endpoint, options = {}) {
+                const url = `${this.baseURL}${endpoint}`;
+                const config = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers,
+                    },
+                    ...options,
+                };
+
+                if (this.token) {
+                    config.headers.Authorization = `Bearer ${this.token}`;
+                }
+
+                try {
+                    const response = await fetch(url, config);
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.message || '请求失败');
+                    }
+
+                    return data;
+                } catch (error) {
+                    console.error('API请求错误:', error);
+                    throw error;
+                }
+            }
+
+            // 认证相关
+            async register(userData) {
+                return this.request('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify(userData),
+                });
+            }
+
+            async login(credentials) {
+                const result = await this.request('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify(credentials),
+                });
+                
+                if (result.success && result.token) {
+                    this.setToken(result.token);
+                }
+                
+                return result;
+            }
+
+            async getCurrentUser() {
+                return this.request('/auth/me');
+            }
+
+            // 游戏相关
+            async saveGameResult(gameData) {
+                return this.request('/games/save', {
+                    method: 'POST',
+                    body: JSON.stringify(gameData),
+                });
+            }
+
+            async getGameHistory(page = 1, limit = 10) {
+                return this.request(`/games/history?page=${page}&limit=${limit}`);
+            }
+
+            // 用户相关
+            async updateSettings(settings) {
+                return this.request('/users/settings', {
+                    method: 'PUT',
+                    body: JSON.stringify(settings),
+                });
+            }
+
+            async getLeaderboard(limit = 10, sortBy = 'points') {
+                return this.request(`/users/leaderboard?limit=${limit}&sortBy=${sortBy}`);
+            }
+
+            // 成就相关
+            async getAchievements() {
+                return this.request('/achievements');
+            }
+        }
+
+        // 创建全局API服务实例
+        const apiService = new ApiService();
+
+        // 然后需要修改现有的用户管理类，集成后端API
+        class UserManager {
+            constructor() {
+                this.currentUser = null;
+            }
+            
+            // 修改登录方法，使用后端API
+            async login(username, password, rememberMe = false) {
+                try {
+                    const result = await apiService.login({ username, password });
+                    
+                    if (result.success) {
+                        this.currentUser = result.user;
+                        // 更新UI
+                        updateUIForLoggedInUser(result.user);
+                        return { success: true, message: '登录成功', user: result.user };
+                    } else {
+                        return { success: false, message: result.message };
+                    }
+                } catch (error) {
+                    return { success: false, message: error.message };
+                }
+            }
+            
+            // 修改注册方法
+            async register(username, email, password) {
+                try {
+                    const result = await apiService.register({ username, email, password });
+                    
+                    if (result.success) {
+                        return { success: true, message: '注册成功', user: result.user };
+                    } else {
+                        return { success: false, message: result.message };
+                    }
+                } catch (error) {
+                    return { success: false, message: error.message };
+                }
+            }
+            
+            // 修改保存游戏结果方法
+            async saveGameResult(gameData) {
+                try {
+                    const result = await apiService.saveGameResult(gameData);
+                    return result;
+                } catch (error) {
+                    console.error('保存游戏结果失败:', error);
+                    return { success: false, message: '保存失败' };
+                }
+            }
+            
+            // 其他方法也需要相应修改...
+        }
+
+        // 初始化时检查登录状态
+        async function checkAuthStatus() {
+            try {
+                const token = localStorage.getItem('authToken');
+                if (token) {
+                    const result = await apiService.getCurrentUser();
+                    if (result.success) {
+                        updateUIForLoggedInUser(result.user);
+                    } else {
+                        apiService.removeToken();
+                    }
+                }
+            } catch (error) {
+                console.error('检查登录状态失败:', error);
+                apiService.removeToken();
+            }
+        }
+
+        // 在DOM加载完成后调用
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            // 其他初始化代码...
+        });
     </script>
 </body>
 </html>
