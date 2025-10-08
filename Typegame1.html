@@ -1356,10 +1356,37 @@
                         startGame();
                     }
                 }
-                
                 // ESC 暂停游戏
                 if (e.key === 'Escape' && gameState.isPlaying) {
                     togglePause();
+                }
+                // Alt+L 打开登录框
+                if (e.altKey && e.key.toLowerCase() === 'l') {
+                    showAuthModal();
+                }
+                // Alt+H 返回主页
+                if (e.altKey && e.key.toLowerCase() === 'h') {
+                    showPage('home-page');
+                }
+                // Alt+P 打开练习模式
+                if (e.altKey && e.key.toLowerCase() === 'p') {
+                    showPage('practice-page');
+                    loadPracticePage();
+                }
+                // Alt+A 打开成就页面
+                if (e.altKey && e.key.toLowerCase() === 'a') {
+                    showPage('achievements-page');
+                    loadAchievementsPage();
+                }
+                // Alt+B 打开排行榜页面
+                if (e.altKey && e.key.toLowerCase() === 'b') {
+                    showPage('leaderboard-page');
+                    loadLeaderboardPage();
+                }
+                // Alt+S 打开设置页面
+                if (e.altKey && e.key.toLowerCase() === 's') {
+                    showPage('settings-page');
+                    loadSettingsPage();
                 }
             });
         }
