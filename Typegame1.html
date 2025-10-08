@@ -409,219 +409,296 @@
     </div>
 
     <script>
-        // 用户管理类
+        // 用户管理类 - 使用localStorage存储数据
         class UserManager {
             constructor() {
-                this.users = JSON.parse(localStorage.getItem('typingUsers')) || [];
-                this.currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+                this.usersKey = 'typingGameUsers';
+                this.currentUserKey = 'typingGameCurrentUser';
+                this.achievementsKey = 'typingGameAchievements';
+                this.initDefaultAchievements();
             }
-            
-            // 保存用户数据到本地存储
-            saveUsers() {
-                localStorage.setItem('typingUsers', JSON.stringify(this.users));
+
+            // 初始化默认成就
+            initDefaultAchievements() {
+                const defaultAchievements = [
+                    { id: 1, name: '打字新手', description: '完成第一局游戏', icon: 'fa-keyboard-o', medal: 'bronze', points: 10, conditionType: 'games_played', conditionValue: 1 },
+                    { id: 2, name: '速度之星', description: '打字速度达到50 WPM', icon: 'fa-bolt', medal: 'silver', points: 25, conditionType: 'wpm', conditionValue: 50 },
+                    { id: 3, name: '精准大师', description: '准确率达到95%', icon: 'fa-bullseye', medal: 'silver', points: 25, conditionType: 'accuracy', conditionValue: 95 },
+                    { id: 4, name: '百词斩', description: '累计完成100个单词', icon: 'fa-flag-checkered', medal: 'bronze', points: 15, conditionType: 'words_completed', conditionValue: 100 },
+                    { id: 5, name: '专家挑战者', description: '在专家难度下完成游戏', icon: 'fa-graduation-cap', medal: 'gold', points: 50, conditionType: 'expert_completion', conditionValue: 1 },
+                    { id: 6, name: '马拉松选手', description: '完成10局游戏', icon: 'fa-road', medal: 'bronze', points: 20, conditionType: 'games_played', conditionValue: 10 },
+                    { id: 7, name: '极速传说', description: '打字速度达到100 WPM', icon: 'fa-rocket', medal: 'gold', points: 100, conditionType: 'wpm', conditionValue: 100 },
+                    { id: 8, name: '完美主义', description: '准确率达到100%', icon: 'fa-star', medal: 'gold', points: 50, conditionType: 'accuracy', conditionValue: 100 },
+                    { id: 9, name: '单词达人', description: '累计完成500个单词', icon: 'fa-trophy', medal: 'silver', points: 40, conditionType: 'words_completed', conditionValue: 500 },
+                    { id: 10, name: '全能玩家', description: '在所有难度下都完成游戏', icon: 'fa-globe', medal: 'gold', points: 75, conditionType: 'all_difficulties', conditionValue: 1 }
+                ];
+
+                if (!localStorage.getItem(this.achievementsKey)) {
+                    localStorage.setItem(this.achievementsKey, JSON.stringify(defaultAchievements));
+                }
             }
-            
-            // 设置当前用户
-            setCurrentUser(user) {
-                this.currentUser = user;
-                localStorage.setItem('currentUser', JSON.stringify(user));
+
+            // 获取所有用户
+            getUsers() {
+                return JSON.parse(localStorage.getItem(this.usersKey)) || [];
             }
-            
+
+            // 保存用户数据
+            saveUsers(users) {
+                localStorage.setItem(this.usersKey, JSON.stringify(users));
+            }
+
             // 获取当前用户
             getCurrentUser() {
-                return this.currentUser;
+                return JSON.parse(localStorage.getItem(this.currentUserKey));
             }
-            
-            // 清除当前用户（登出）
+
+            // 设置当前用户
+            setCurrentUser(user) {
+                localStorage.setItem(this.currentUserKey, JSON.stringify(user));
+            }
+
+            // 清除当前用户
             clearCurrentUser() {
-                this.currentUser = null;
-                localStorage.removeItem('currentUser');
+                localStorage.removeItem(this.currentUserKey);
             }
-            
-            // 用户注册
-            register(username, email, password) {
+
+            // 注册用户
+            register(userData) {
+                const users = this.getUsers();
+                
                 // 验证用户名格式
-                if (!this.isValidUsername(username)) {
-                    return { success: false, message: '用户名格式不正确，只能包含字母、数字和下划线，长度3-20个字符' };
+                if (!/^[a-zA-Z0-9_]{3,20}$/.test(userData.username)) {
+                    return { success: false, message: '用户名格式不正确（3-20位字母、数字或下划线）' };
                 }
-                
-                // 验证邮箱格式
-                if (!this.isValidEmail(email)) {
-                    return { success: false, message: '邮箱格式不正确' };
-                }
-                
-                // 验证密码长度
-                if (password.length < 6) {
-                    return { success: false, message: '密码长度至少6个字符' };
-                }
-                
+
                 // 检查用户名是否已存在
-                if (this.users.find(user => user.username === username)) {
+                if (users.find(user => user.username === userData.username)) {
                     return { success: false, message: '用户名已存在' };
                 }
-                
+
                 // 检查邮箱是否已存在
-                if (this.users.find(user => user.email === email)) {
+                if (users.find(user => user.email === userData.email)) {
                     return { success: false, message: '邮箱已被注册' };
                 }
-                
+
+                // 验证密码长度
+                if (userData.password.length < 6) {
+                    return { success: false, message: '密码长度至少6个字符' };
+                }
+
                 // 创建新用户
                 const newUser = {
-                    id: this.generateId(),
-                    username,
-                    email,
-                    password: this.hashPassword(password),
+                    id: Date.now().toString(),
+                    username: userData.username,
+                    email: userData.email,
+                    password: this.hashPassword(userData.password), // 简单哈希，实际项目中应该使用更安全的方法
                     createdAt: new Date().toISOString(),
-                    stats: this.createDefaultStats()
+                    stats: {
+                        points: 0,
+                        bestWPM: 0,
+                        bestAccuracy: 0,
+                        gamesPlayed: 0,
+                        totalWordsCompleted: 0,
+                        totalErrors: 0,
+                        totalTimePlayed: 0
+                    },
+                    settings: {
+                        soundEnabled: true,
+                        highlightEnabled: true,
+                        gameDuration: 120
+                    },
+                    unlockedAchievements: [],
+                    gameHistory: [],
+                    difficultiesCompleted: []
                 };
-                
-                this.users.push(newUser);
-                this.saveUsers();
-                
-                return { success: true, message: '注册成功', user: newUser };
+
+                users.push(newUser);
+                this.saveUsers(users);
+
+                return {
+                    success: true,
+                    message: '注册成功',
+                    user: this.getUserWithoutPassword(newUser)
+                };
             }
-            
-            // 用户登录
-            login(username, password, rememberMe = false) {
-                const user = this.users.find(u => u.username === username);
+
+            // 登录用户
+            login(username, password) {
+                const users = this.getUsers();
+                const user = users.find(u => u.username === username);
                 
                 if (!user) {
-                    return { success: false, message: '用户名不存在' };
+                    return { success: false, message: '用户名或密码错误' };
                 }
-                
+
                 if (user.password !== this.hashPassword(password)) {
-                    return { success: false, message: '密码错误' };
+                    return { success: false, message: '用户名或密码错误' };
                 }
-                
-                // 设置当前用户
-                this.setCurrentUser(user);
-                
-                // 如果选择记住我，保存到长期存储
-                if (rememberMe) {
-                    localStorage.setItem('rememberedUser', JSON.stringify({ username, password }));
-                } else {
-                    localStorage.removeItem('rememberedUser');
-                }
-                
-                return { success: true, message: '登录成功', user };
-            }
-            
-            // 更新用户数据
-            updateUserStats(stats) {
-                if (!this.currentUser) return;
-                
-                const userIndex = this.users.findIndex(u => u.id === this.currentUser.id);
-                if (userIndex !== -1) {
-                    // 更新统计数据
-                    this.users[userIndex].stats.totalGamesPlayed += stats.totalGamesPlayed || 0;
-                    this.users[userIndex].stats.totalWordsCompleted += stats.totalWordsCompleted || 0;
-                    
-                    // 更新最佳记录
-                    if (stats.bestWPM > this.users[userIndex].stats.bestWPM) {
-                        this.users[userIndex].stats.bestWPM = stats.bestWPM;
-                    }
-                    if (stats.bestAccuracy > this.users[userIndex].stats.bestAccuracy) {
-                        this.users[userIndex].stats.bestAccuracy = stats.bestAccuracy;
-                    }
-                    
-                    // 更新模式完成次数
-                    if (stats.hardModeCompleted) {
-                        this.users[userIndex].stats.hardModeCompleted += stats.hardModeCompleted;
-                    }
-                    if (stats.expertModeCompleted) {
-                        this.users[userIndex].stats.expertModeCompleted += stats.expertModeCompleted;
-                    }
-                    
-                    // 更新连续登录天数
-                    this.users[userIndex].stats.consecutiveDays = stats.consecutiveDays;
-                    this.users[userIndex].stats.lastPlayedDate = stats.lastPlayedDate;
-                    
-                    // 更新成就
-                    if (stats.unlockedAchievements) {
-                        stats.unlockedAchievements.forEach(achievementId => {
-                            if (!this.users[userIndex].stats.unlockedAchievements.includes(achievementId)) {
-                                this.users[userIndex].stats.unlockedAchievements.push(achievementId);
-                            }
-                        });
-                    }
-                    
-                    // 更新积分
-                    this.users[userIndex].stats.points = stats.points;
-                    
-                    // 更新当前用户对象
-                    this.currentUser.stats = this.users[userIndex].stats;
-                    this.setCurrentUser(this.currentUser);
-                    
-                    this.saveUsers();
-                }
-            }
-            
-            // 获取用户统计数据
-            getUserStats() {
-                return this.currentUser ? this.currentUser.stats : null;
-            }
-            
-            // 验证用户名格式
-            isValidUsername(username) {
-                const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
-                return usernameRegex.test(username);
-            }
-            
-            // 验证邮箱格式
-            isValidEmail(email) {
-                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                return emailRegex.test(email);
-            }
-            
-            // 生成用户ID
-            generateId() {
-                return Date.now().toString(36) + Math.random().toString(36).substr(2);
-            }
-            
-            // 简单的密码哈希（实际应用中应使用更安全的方法）
-            hashPassword(password) {
-                return btoa(password); // 实际应用中应使用更安全的哈希算法
-            }
-            
-            // 创建默认统计数据
-            createDefaultStats() {
+
+                this.setCurrentUser(this.getUserWithoutPassword(user));
                 return {
-                    totalGamesPlayed: 0,
-                    bestWPM: 0,
-                    bestAccuracy: 0,
-                    totalWordsCompleted: 0,
-                    hardModeCompleted: 0,
-                    expertModeCompleted: 0,
-                    consecutiveDays: 0,
-                    lastPlayedDate: null,
-                    unlockedAchievements: [],
-                    points: 0
+                    success: true,
+                    message: '登录成功',
+                    user: this.getUserWithoutPassword(user)
                 };
             }
-            
-            // 自动登录（记住我功能）
-            autoLogin() {
-                const rememberedUser = JSON.parse(localStorage.getItem('rememberedUser'));
-                if (rememberedUser) {
-                    return this.login(rememberedUser.username, rememberedUser.password, true);
+
+            // 更新用户数据
+            updateUser(updatedUser) {
+                const users = this.getUsers();
+                const index = users.findIndex(u => u.id === updatedUser.id);
+                
+                if (index !== -1) {
+                    // 保留密码字段
+                    updatedUser.password = users[index].password;
+                    users[index] = updatedUser;
+                    this.saveUsers(users);
+                    
+                    // 如果更新的是当前用户，也更新当前用户数据
+                    const currentUser = this.getCurrentUser();
+                    if (currentUser && currentUser.id === updatedUser.id) {
+                        this.setCurrentUser(this.getUserWithoutPassword(updatedUser));
+                    }
                 }
-                return { success: false };
             }
-            
-            // 获取排行榜数据
-            getLeaderboard() {
-                return this.users
-                    .map(user => ({
-                        username: user.username,
-                        points: user.stats.points,
-                        bestWPM: user.stats.bestWPM,
-                        bestAccuracy: user.stats.bestAccuracy,
-                        totalGamesPlayed: user.stats.totalGamesPlayed
-                    }))
-                    .sort((a, b) => b.points - a.points)
-                    .slice(0, 10);
+
+            // 保存游戏记录
+            saveGameRecord(userId, gameData) {
+                const users = this.getUsers();
+                const user = users.find(u => u.id === userId);
+                
+                if (!user) return null;
+
+                const record = {
+                    id: Date.now().toString(),
+                    difficulty: gameData.difficulty,
+                    duration: gameData.duration,
+                    score: gameData.score,
+                    wpm: gameData.wpm,
+                    accuracy: gameData.accuracy,
+                    wordsCompleted: gameData.wordsCompleted,
+                    errors: gameData.errors,
+                    playedAt: new Date().toISOString()
+                };
+
+                // 更新用户统计
+                user.stats.points += gameData.score;
+                user.stats.bestWPM = Math.max(user.stats.bestWPM, gameData.wpm);
+                user.stats.bestAccuracy = Math.max(user.stats.bestAccuracy, gameData.accuracy);
+                user.stats.gamesPlayed += 1;
+                user.stats.totalWordsCompleted += gameData.wordsCompleted;
+                user.stats.totalErrors += gameData.errors;
+                user.stats.totalTimePlayed += gameData.duration;
+
+                // 记录完成的难度
+                if (!user.difficultiesCompleted.includes(gameData.difficulty)) {
+                    user.difficultiesCompleted.push(gameData.difficulty);
+                }
+
+                // 添加游戏记录
+                user.gameHistory.unshift(record);
+                if (user.gameHistory.length > 50) {
+                    user.gameHistory = user.gameHistory.slice(0, 50);
+                }
+
+                this.saveUsers(users);
+
+                // 检查成就解锁
+                const newAchievements = this.checkAchievements(user);
+                if (newAchievements.length > 0) {
+                    user.unlockedAchievements.push(...newAchievements.map(a => a.id));
+                    this.saveUsers(users);
+                    
+                    // 更新当前用户
+                    const currentUser = this.getCurrentUser();
+                    if (currentUser && currentUser.id === userId) {
+                        currentUser.unlockedAchievements.push(...newAchievements.map(a => a.id));
+                        currentUser.stats = user.stats;
+                        this.setCurrentUser(currentUser);
+                    }
+
+                    return newAchievements;
+                }
+
+                return [];
+            }
+
+            // 检查成就解锁
+            checkAchievements(user) {
+                const achievements = JSON.parse(localStorage.getItem(this.achievementsKey));
+                const newAchievements = [];
+
+                for (const achievement of achievements) {
+                    if (user.unlockedAchievements.includes(achievement.id)) {
+                        continue;
+                    }
+
+                    let unlocked = false;
+
+                    switch (achievement.conditionType) {
+                        case 'games_played':
+                            unlocked = user.stats.gamesPlayed >= achievement.conditionValue;
+                            break;
+                        case 'wpm':
+                            unlocked = user.stats.bestWPM >= achievement.conditionValue;
+                            break;
+                        case 'accuracy':
+                            unlocked = user.stats.bestAccuracy >= achievement.conditionValue;
+                            break;
+                        case 'words_completed':
+                            unlocked = user.stats.totalWordsCompleted >= achievement.conditionValue;
+                            break;
+                        case 'expert_completion':
+                            unlocked = user.difficultiesCompleted.includes('expert');
+                            break;
+                        case 'all_difficulties':
+                            unlocked = ['easy', 'medium', 'hard', 'expert'].every(diff => 
+                                user.difficultiesCompleted.includes(diff)
+                            );
+                            break;
+                    }
+
+                    if (unlocked) {
+                        newAchievements.push(achievement);
+                        // 添加成就点数
+                        user.stats.points += achievement.points;
+                    }
+                }
+
+                return newAchievements;
+            }
+
+            // 获取排行榜
+            getLeaderboard(limit = 10, sortBy = 'points') {
+                const users = this.getUsers();
+                const sortedUsers = users
+                    .map(user => this.getUserWithoutPassword(user))
+                    .sort((a, b) => b.stats[sortBy] - a.stats[sortBy])
+                    .slice(0, limit);
+
+                return sortedUsers;
+            }
+
+            // 获取所有成就
+            getAchievements() {
+                return JSON.parse(localStorage.getItem(this.achievementsKey));
+            }
+
+            // 辅助方法：移除密码字段
+            getUserWithoutPassword(user) {
+                const { password, ...userWithoutPassword } = user;
+                return userWithoutPassword;
+            }
+
+            // 简单密码哈希（实际项目中应该使用更安全的方法）
+            hashPassword(password) {
+                return btoa(password); // 注意：这只是一个简单的示例，不适用于生产环境
             }
         }
+
+        // 创建全局用户管理器实例
+        const userManager = new UserManager();
 
         // 英文句子库
         const sentences = {
@@ -755,20 +832,6 @@
             ]
         };
 
-        // 成就系统
-        const achievements = [
-            { id: 'first_game', name: '初次尝试', description: '完成第一局游戏', points: 10, icon: 'fa-play-circle' },
-            { id: 'speed_50', name: '速度之星', description: '打字速度达到50 WPM', points: 25, icon: 'fa-bolt' },
-            { id: 'accuracy_95', name: '精准大师', description: '正确率达到95%', points: 30, icon: 'fa-bullseye' },
-            { id: 'hard_mode', name: '困难挑战者', description: '完成困难模式游戏', points: 40, icon: 'fa-shield' },
-            { id: 'expert_mode', name: '专家级玩家', description: '完成专家模式游戏', points: 60, icon: 'fa-trophy' },
-            { id: 'streak_7', name: '持之以恒', description: '连续7天登录游戏', points: 50, icon: 'fa-calendar-check-o' },
-            { id: 'words_1000', name: '千词斩', description: '累计完成1000个单词', points: 75, icon: 'fa-keyboard-o' },
-            { id: 'games_50', name: '游戏达人', description: '完成50局游戏', points: 100, icon: 'fa-gamepad' },
-            { id: 'perfect_game', name: '完美无缺', description: '一局游戏中达到100%正确率', points: 80, icon: 'fa-star' },
-            { id: 'speed_100', name: '打字高手', description: '打字速度达到100 WPM', points: 150, icon: 'fa-rocket' }
-        ];
-
         // 游戏状态
         let gameState = {
             isPlaying: false,
@@ -783,48 +846,61 @@
             accuracy: 0,
             wordsCompleted: 0,
             errors: 0,
-            currentDifficulty: 'medium'
+            currentDifficulty: 'medium',
+            correctChars: 0,
+            totalChars: 0
         };
 
-        // 初始化用户管理器
-        const userManager = new UserManager();
+        // 当前用户
+        let currentUser = null;
 
-        // DOM 加载完成后初始化
-        document.addEventListener('DOMContentLoaded', function() {
-            initializeApp();
-        });
+        // DOM元素
+        const typingInput = document.getElementById('typing-input');
+        const sentenceElement = document.getElementById('sentence');
+        const timerElement = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const wpmElement = document.getElementById('wpm');
+        const accuracyElement = document.getElementById('accuracy');
+        const wordsCompletedElement = document.getElementById('words-completed');
+        const errorsElement = document.getElementById('errors');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const difficultySelect = document.getElementById('difficulty');
+        const gameOverModal = document.getElementById('game-over-modal');
+        const modalContent = document.getElementById('modal-content');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const shareBtn = document.getElementById('share-btn');
+        const finalScoreElement = document.getElementById('final-score');
+        const finalWpmElement = document.getElementById('final-wpm');
+        const finalAccuracyElement = document.getElementById('final-accuracy');
+        const finalWordsElement = document.getElementById('final-words');
+        const achievementNotification = document.getElementById('achievement-notification');
+        const achievementText = document.getElementById('achievement-text');
+        const achievementPoints = document.getElementById('achievement-points');
 
         // 初始化应用
         function initializeApp() {
-            // 检查自动登录
-            const autoLoginResult = userManager.autoLogin();
-            if (autoLoginResult.success) {
-                updateUIForLoggedInUser(autoLoginResult.user);
-            } else {
-                updateUIForLoggedOutUser();
-            }
+            // 检查登录状态
+            checkAuthStatus();
             
-            // 初始化游戏事件监听器
+            // 初始化事件监听器
             initializeGameEventListeners();
-            
-            // 初始化导航事件监听器
             initializeNavigationEventListeners();
-            
-            // 初始化模态框事件监听器
             initializeModalEventListeners();
-            
-            // 初始化用户界面事件监听器
             initializeUIEventListeners();
+        }
+
+        // 检查登录状态
+        function checkAuthStatus() {
+            const user = userManager.getCurrentUser();
+            if (user) {
+                currentUser = user;
+                updateUIForLoggedInUser(user);
+            }
         }
 
         // 初始化游戏事件监听器
         function initializeGameEventListeners() {
-            const startBtn = document.getElementById('start-btn');
-            const pauseBtn = document.getElementById('pause-btn');
-            const typingInput = document.getElementById('typing-input');
-            const difficultySelect = document.getElementById('difficulty');
-            const playAgainBtn = document.getElementById('play-again-btn');
-            
             startBtn.addEventListener('click', startGame);
             pauseBtn.addEventListener('click', togglePause);
             typingInput.addEventListener('input', handleTyping);
@@ -837,7 +913,7 @@
             });
             
             // 分享按钮
-            document.getElementById('share-btn').addEventListener('click', shareResults);
+            shareBtn.addEventListener('click', shareResults);
         }
 
         // 初始化导航事件监听器
@@ -1099,12 +1175,12 @@
         function handleLogin() {
             const username = document.getElementById('login-username').value;
             const password = document.getElementById('login-password').value;
-            const rememberMe = document.getElementById('remember-me').checked;
             
-            const result = userManager.login(username, password, rememberMe);
+            const result = userManager.login(username, password);
             
             if (result.success) {
                 showAuthMessage('登录成功！', true);
+                currentUser = result.user;
                 setTimeout(() => {
                     hideAuthModal();
                     updateUIForLoggedInUser(result.user);
@@ -1127,7 +1203,7 @@
                 return;
             }
             
-            const result = userManager.register(username, email, password);
+            const result = userManager.register({ username, email, password });
             
             if (result.success) {
                 showAuthMessage('注册成功！请登录', true);
@@ -1143,6 +1219,7 @@
         // 登出
         function logout() {
             userManager.clearCurrentUser();
+            currentUser = null;
             updateUIForLoggedOutUser();
         }
 
@@ -1176,12 +1253,15 @@
 
         // 开始游戏
         function startGame() {
-            if (!userManager.getCurrentUser()) {
+            if (!currentUser) {
                 showAuthModal();
                 return;
             }
             
-            if (gameState.isPlaying) return;
+            if (gameState.isPlaying) {
+                // 重新开始游戏
+                resetGameState();
+            }
             
             gameState.isPlaying = true;
             gameState.isPaused = false;
@@ -1192,13 +1272,15 @@
             gameState.wordsCompleted = 0;
             gameState.errors = 0;
             gameState.typedSentence = '';
+            gameState.correctChars = 0;
+            gameState.totalChars = 0;
             
             // 更新UI
-            document.getElementById('start-btn').classList.add('hidden');
-            document.getElementById('pause-btn').classList.remove('hidden');
-            document.getElementById('typing-input').disabled = false;
-            document.getElementById('typing-input').value = '';
-            document.getElementById('typing-input').focus();
+            startBtn.innerHTML = '<i class="fa fa-refresh mr-2"></i> 重新开始';
+            pauseBtn.classList.remove('hidden');
+            typingInput.disabled = false;
+            typingInput.value = '';
+            typingInput.focus();
             
             // 选择句子
             selectRandomSentence();
@@ -1218,7 +1300,7 @@
             gameState.currentSentence = sentenceArray[randomIndex];
             
             // 更新UI
-            document.getElementById('sentence').textContent = gameState.currentSentence;
+            updateSentenceDisplay();
         }
 
         // 开始计时器
@@ -1228,7 +1310,11 @@
             gameState.timer = setInterval(() => {
                 if (!gameState.isPaused) {
                     gameState.timeLeft--;
-                    document.getElementById('timer').textContent = `${gameState.timeLeft}sec`;
+                    timerElement.textContent = `${gameState.timeLeft}sec`;
+                    
+                    // 计算实时WPM
+                    calculateStats();
+                    updateStatsDisplay();
                     
                     if (gameState.timeLeft <= 0) {
                         endGame();
@@ -1242,6 +1328,13 @@
             if (!gameState.isPlaying || gameState.isPaused) return;
             
             gameState.typedSentence = e.target.value;
+            gameState.totalChars++;
+            
+            // 计算正确字符数
+            const currentIndex = gameState.typedSentence.length - 1;
+            if (currentIndex >= 0 && gameState.typedSentence[currentIndex] === gameState.currentSentence[currentIndex]) {
+                gameState.correctChars++;
+            }
             
             // 计算打字速度和准确率
             calculateStats();
@@ -1262,81 +1355,67 @@
             const typedWords = gameState.typedSentence.trim().split(/\s+/).length;
             
             // 计算WPM (Words Per Minute)
-            gameState.wpm = Math.round(typedWords / elapsedTime) || 0;
+            gameState.wpm = elapsedTime > 0 ? Math.round(typedWords / elapsedTime) : 0;
             
             // 计算准确率
-            let correctChars = 0;
-            const minLength = Math.min(gameState.typedSentence.length, gameState.currentSentence.length);
-            
-            for (let i = 0; i < minLength; i++) {
-                if (gameState.typedSentence[i] === gameState.currentSentence[i]) {
-                    correctChars++;
-                }
-            }
-            
-            gameState.accuracy = gameState.typedSentence.length > 0 ? 
-                Math.round((correctChars / gameState.typedSentence.length) * 100) : 0;
+            gameState.accuracy = gameState.totalChars > 0 ? 
+                Math.round((gameState.correctChars / gameState.totalChars) * 100) : 0;
             
             // 计算错误数
-            gameState.errors = gameState.typedSentence.length - correctChars;
+            gameState.errors = gameState.totalChars - gameState.correctChars;
             
             // 计算分数
-            gameState.score = Math.round(
-                gameState.wpm * (gameState.accuracy / 100) * 
-                getDifficultyMultiplier(gameState.currentDifficulty)
-            );
-        }
-
-        // 获取难度乘数
-        function getDifficultyMultiplier(difficulty) {
-            switch (difficulty) {
-                case 'easy': return 1;
-                case 'medium': return 1.5;
-                case 'hard': return 2;
-                case 'expert': return 3;
-                default: return 1;
-            }
+            const difficultyMultipliers = {
+                easy: 1,
+                medium: 1.5,
+                hard: 2,
+                expert: 3
+            };
+            
+            const multiplier = difficultyMultipliers[gameState.currentDifficulty] || 1;
+            gameState.score = Math.round(gameState.wpm * (gameState.accuracy / 100) * multiplier);
         }
 
         // 更新统计显示
         function updateStatsDisplay() {
-            document.getElementById('score').textContent = gameState.score;
-            document.getElementById('wpm').textContent = `${gameState.wpm} WPM`;
-            document.getElementById('accuracy').textContent = `${gameState.accuracy}%`;
-            document.getElementById('words-completed').textContent = gameState.wordsCompleted;
-            document.getElementById('errors').textContent = gameState.errors;
+            scoreElement.textContent = gameState.score;
+            wpmElement.textContent = `${gameState.wpm} WPM`;
+            accuracyElement.textContent = `${gameState.accuracy}%`;
+            wordsCompletedElement.textContent = gameState.wordsCompleted;
+            errorsElement.textContent = gameState.errors;
         }
 
         // 更新句子显示
         function updateSentenceDisplay() {
-            const sentenceEl = document.getElementById('sentence');
             let html = '';
+            const chars = gameState.currentSentence.split('');
             
-            for (let i = 0; i < gameState.currentSentence.length; i++) {
+            for (let i = 0; i < chars.length; i++) {
                 if (i < gameState.typedSentence.length) {
-                    if (gameState.typedSentence[i] === gameState.currentSentence[i]) {
-                        html += `<span class="char-correct">${gameState.currentSentence[i]}</span>`;
+                    if (gameState.typedSentence[i] === chars[i]) {
+                        html += `<span class="char-correct">${chars[i]}</span>`;
                     } else {
-                        html += `<span class="char-incorrect">${gameState.currentSentence[i]}</span>`;
+                        html += `<span class="char-incorrect">${chars[i]}</span>`;
                     }
                 } else if (i === gameState.typedSentence.length) {
-                    html += `<span class="typing-active">${gameState.currentSentence[i]}</span>`;
+                    html += `<span class="typing-active">${chars[i]}</span>`;
                 } else {
-                    html += gameState.currentSentence[i];
+                    html += chars[i];
                 }
             }
             
-            sentenceEl.innerHTML = html;
+            sentenceElement.innerHTML = html;
         }
 
         // 完成句子
         function completeSentence() {
-            gameState.wordsCompleted += gameState.currentSentence.trim().split(/\s+/).length;
+            const wordsInSentence = gameState.currentSentence.trim().split(/\s+/).length;
+            gameState.wordsCompleted += wordsInSentence;
             
             // 短暂延迟后选择新句子
             setTimeout(() => {
                 selectRandomSentence();
-                document.getElementById('typing-input').value = '';
+                typingInput.value = '';
                 gameState.typedSentence = '';
                 updateSentenceDisplay();
             }, 500);
@@ -1349,12 +1428,12 @@
             gameState.isPaused = !gameState.isPaused;
             
             if (gameState.isPaused) {
-                document.getElementById('pause-btn').innerHTML = '<i class="fa fa-play mr-2"></i> 继续';
-                document.getElementById('typing-input').disabled = true;
+                pauseBtn.innerHTML = '<i class="fa fa-play mr-2"></i> 继续';
+                typingInput.disabled = true;
             } else {
-                document.getElementById('pause-btn').innerHTML = '<i class="fa fa-pause mr-2"></i> 暂停';
-                document.getElementById('typing-input').disabled = false;
-                document.getElementById('typing-input').focus();
+                pauseBtn.innerHTML = '<i class="fa fa-pause mr-2"></i> 暂停';
+                typingInput.disabled = false;
+                typingInput.focus();
             }
         }
 
@@ -1364,14 +1443,14 @@
             clearInterval(gameState.timer);
             
             // 更新UI
-            document.getElementById('start-btn').classList.remove('hidden');
-            document.getElementById('pause-btn').classList.add('hidden');
-            document.getElementById('typing-input').disabled = true;
+            startBtn.innerHTML = '<i class="fa fa-play mr-2"></i> 开始游戏';
+            pauseBtn.classList.add('hidden');
+            typingInput.disabled = true;
             
             // 显示游戏结束模态框
             showGameOverModal();
             
-            // 保存用户数据
+            // 保存游戏结果
             saveGameResults();
         }
 
@@ -1381,13 +1460,10 @@
             const modalContent = document.getElementById('modal-content');
             
             // 更新最终成绩
-            document.getElementById('final-score').textContent = gameState.score;
-            document.getElementById('final-wpm').textContent = `${gameState.wpm} WPM`;
-            document.getElementById('final-accuracy').textContent = `${gameState.accuracy}%`;
-            document.getElementById('final-words').textContent = gameState.wordsCompleted;
-            
-            // 检查并显示成就
-            checkAchievements();
+            finalScoreElement.textContent = gameState.score;
+            finalWpmElement.textContent = `${gameState.wpm} WPM`;
+            finalAccuracyElement.textContent = `${gameState.accuracy}%`;
+            finalWordsElement.textContent = gameState.wordsCompleted;
             
             modal.classList.remove('hidden');
             setTimeout(() => {
@@ -1411,140 +1487,39 @@
 
         // 保存游戏结果
         function saveGameResults() {
-            const user = userManager.getCurrentUser();
-            if (!user) return;
+            if (!currentUser) return;
             
-            const stats = user.stats;
-            const newStats = {
-                totalGamesPlayed: stats.totalGamesPlayed + 1,
-                totalWordsCompleted: stats.totalWordsCompleted + gameState.wordsCompleted,
-                bestWPM: Math.max(stats.bestWPM, gameState.wpm),
-                bestAccuracy: Math.max(stats.bestAccuracy, gameState.accuracy),
-                points: stats.points + gameState.score
+            const gameData = {
+                difficulty: gameState.currentDifficulty,
+                duration: 120 - gameState.timeLeft,
+                score: gameState.score,
+                wpm: gameState.wpm,
+                accuracy: gameState.accuracy,
+                wordsCompleted: gameState.wordsCompleted,
+                errors: gameState.errors
             };
             
-            // 根据难度更新特定统计
-            if (gameState.currentDifficulty === 'hard') {
-                newStats.hardModeCompleted = (stats.hardModeCompleted || 0) + 1;
-            }
+            const newAchievements = userManager.saveGameRecord(currentUser.id, gameData);
             
-            if (gameState.currentDifficulty === 'expert') {
-                newStats.expertModeCompleted = (stats.expertModeCompleted || 0) + 1;
-            }
+            // 更新本地用户数据
+            currentUser = userManager.getCurrentUser();
+            updateUIForLoggedInUser(currentUser);
             
-            // 更新连续登录天数
-            const today = new Date().toDateString();
-            const lastPlayed = stats.lastPlayedDate ? new Date(stats.lastPlayedDate).toDateString() : null;
-            
-            if (lastPlayed === today) {
-                // 今天已经玩过，不增加连续天数
-                newStats.consecutiveDays = stats.consecutiveDays;
-            } else {
-                const yesterday = new Date();
-                yesterday.setDate(yesterday.getDate() - 1);
-                const yesterdayStr = yesterday.toDateString();
-                
-                if (lastPlayed === yesterdayStr) {
-                    // 昨天玩过，增加连续天数
-                    newStats.consecutiveDays = (stats.consecutiveDays || 0) + 1;
-                } else {
-                    // 中断了连续登录，重置为1
-                    newStats.consecutiveDays = 1;
-                }
-            }
-            
-            newStats.lastPlayedDate = new Date().toISOString();
-            
-            // 更新用户数据
-            userManager.updateUserStats(newStats);
-            
-            // 更新UI中的积分显示
-            document.getElementById('user-points').querySelector('span').textContent = newStats.points;
-            document.getElementById('mobile-points').textContent = newStats.points;
-        }
-
-        // 检查成就
-        function checkAchievements() {
-            const user = userManager.getCurrentUser();
-            if (!user) return;
-            
-            const stats = user.stats;
-            const unlockedAchievements = [];
-            let totalPointsEarned = 0;
-            
-            // 检查每个成就
-            achievements.forEach(achievement => {
-                if (stats.unlockedAchievements.includes(achievement.id)) {
-                    return; // 已经解锁
-                }
-                
-                let unlocked = false;
-                
-                switch (achievement.id) {
-                    case 'first_game':
-                        unlocked = stats.totalGamesPlayed >= 1;
-                        break;
-                    case 'speed_50':
-                        unlocked = gameState.wpm >= 50;
-                        break;
-                    case 'accuracy_95':
-                        unlocked = gameState.accuracy >= 95;
-                        break;
-                    case 'hard_mode':
-                        unlocked = gameState.currentDifficulty === 'hard' && gameState.wordsCompleted > 0;
-                        break;
-                    case 'expert_mode':
-                        unlocked = gameState.currentDifficulty === 'expert' && gameState.wordsCompleted > 0;
-                        break;
-                    case 'streak_7':
-                        unlocked = stats.consecutiveDays >= 7;
-                        break;
-                    case 'words_1000':
-                        unlocked = stats.totalWordsCompleted >= 1000;
-                        break;
-                    case 'games_50':
-                        unlocked = stats.totalGamesPlayed >= 50;
-                        break;
-                    case 'perfect_game':
-                        unlocked = gameState.accuracy === 100 && gameState.wordsCompleted > 0;
-                        break;
-                    case 'speed_100':
-                        unlocked = gameState.wpm >= 100;
-                        break;
-                }
-                
-                if (unlocked) {
-                    unlockedAchievements.push(achievement.id);
-                    totalPointsEarned += achievement.points;
-                    
-                    // 显示成就通知
-                    showAchievementNotification(achievement);
-                }
-            });
-            
-            // 如果有新成就，更新用户数据
-            if (unlockedAchievements.length > 0) {
-                userManager.updateUserStats({
-                    unlockedAchievements: unlockedAchievements,
-                    points: stats.points + totalPointsEarned
-                });
-                
-                // 更新UI中的积分显示
-                document.getElementById('user-points').querySelector('span').textContent = stats.points + totalPointsEarned;
-                document.getElementById('mobile-points').textContent = stats.points + totalPointsEarned;
+            // 显示新解锁的成就
+            if (newAchievements && newAchievements.length > 0) {
+                showAchievementNotification(newAchievements[0]);
             }
         }
 
         // 显示成就通知
         function showAchievementNotification(achievement) {
-            const notification = document.getElementById('achievement-notification');
-            const achievementText = document.getElementById('achievement-text');
-            const achievementPoints = document.getElementById('achievement-points');
+            achievementText.textContent = `解锁成就: ${achievement.name}`;
+            achievementPoints.textContent = `+${achievement.points}积分`;
+            achievementNotification.classList.remove('hidden');
             
-            achievementText.textContent = `解锁成就: ${achievement.name} - ${achievement.description}`;
-            achievementPoints.textContent = `+${achievement.points} 积分`;
-            
-            notification.classList.remove('hidden');
+            setTimeout(() => {
+                achievementNotification.classList.add('hidden');
+            }, 5000);
         }
 
         // 分享成绩
@@ -1564,6 +1539,37 @@
             } else {
                 alert(text);
             }
+        }
+
+        // 重置游戏状态
+        function resetGameState() {
+            gameState.isPlaying = false;
+            gameState.isPaused = false;
+            gameState.currentSentence = '';
+            gameState.typedSentence = '';
+            gameState.startTime = null;
+            gameState.timeLeft = 120;
+            gameState.score = 0;
+            gameState.wpm = 0;
+            gameState.accuracy = 0;
+            gameState.wordsCompleted = 0;
+            gameState.errors = 0;
+            gameState.correctChars = 0;
+            gameState.totalChars = 0;
+            
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+            }
+            
+            // 更新UI
+            timerElement.textContent = '120sec';
+            scoreElement.textContent = '0';
+            wpmElement.textContent = '0 WPM';
+            accuracyElement.textContent = '0%';
+            wordsCompletedElement.textContent = '0';
+            errorsElement.textContent = '0';
+            typingInput.value = '';
+            sentenceElement.textContent = '准备好了吗?点击开始按钮,然后输入显示的英文句子.';
         }
 
         // 练习模式页面初始化
@@ -1666,21 +1672,20 @@
                     
                     // 设置自定义文本
                     gameState.currentSentence = customText;
-                    gameState.mode = 'practice';
                     
                     // 开始游戏
-                    document.getElementById('typing-input').disabled = false;
-                    document.getElementById('typing-input').focus();
-                    document.getElementById('start-btn').innerHTML = '<i class="fa fa-refresh mr-2"></i> 重新开始';
-                    document.getElementById('start-btn').classList.remove('bg-secondary');
-                    document.getElementById('start-btn').classList.add('bg-primary');
-                    document.getElementById('pause-btn').classList.add('hidden');
+                    typingInput.disabled = false;
+                    typingInput.focus();
+                    startBtn.innerHTML = '<i class="fa fa-refresh mr-2"></i> 重新开始';
+                    startBtn.classList.remove('bg-secondary');
+                    startBtn.classList.add('bg-primary');
+                    pauseBtn.classList.add('hidden');
                     
                     // 修改计时器显示
-                    document.getElementById('timer').textContent = "无时间限制";
+                    timerElement.textContent = "无时间限制";
                     
                     // 显示句子
-                    document.getElementById('sentence').textContent = customText;
+                    sentenceElement.textContent = customText;
                     
                     // 设置游戏状态
                     gameState.startTime = new Date();
@@ -1692,39 +1697,11 @@
             });
         }
 
-        // 重置游戏状态
-        function resetGameState() {
-            gameState.isPlaying = false;
-            gameState.isPaused = false;
-            gameState.currentSentence = '';
-            gameState.typedSentence = '';
-            gameState.startTime = null;
-            gameState.timeLeft = 120;
-            gameState.score = 0;
-            gameState.wpm = 0;
-            gameState.accuracy = 0;
-            gameState.wordsCompleted = 0;
-            gameState.errors = 0;
-            
-            // 更新UI
-            document.getElementById('timer').textContent = '120sec';
-            document.getElementById('score').textContent = '0';
-            document.getElementById('wpm').textContent = '0 WPM';
-            document.getElementById('accuracy').textContent = '0%';
-            document.getElementById('words-completed').textContent = '0';
-            document.getElementById('errors').textContent = '0';
-            document.getElementById('typing-input').value = '';
-            document.getElementById('start-btn').innerHTML = '<i class="fa fa-play mr-2"></i> 开始游戏';
-            document.getElementById('start-btn').classList.remove('bg-primary');
-            document.getElementById('start-btn').classList.add('bg-secondary');
-        }
-
         // 加载成就页面
         function loadAchievementsPage() {
-            const user = userManager.getCurrentUser();
             const achievementsPage = document.getElementById('achievements-page');
             
-            if (!user) {
+            if (!currentUser) {
                 achievementsPage.innerHTML = `
                     <div class="bg-white rounded-2xl shadow-xl p-8 text-center">
                         <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -1742,30 +1719,31 @@
                 return;
             }
             
-            const userStats = user.stats;
-            const unlockedAchievements = userStats.unlockedAchievements || [];
+            const achievements = userManager.getAchievements();
             
             let achievementsHTML = '';
             
             achievements.forEach(achievement => {
-                const isUnlocked = unlockedAchievements.includes(achievement.id);
+                const isUnlocked = currentUser.unlockedAchievements.includes(achievement.id);
                 const achievementClass = isUnlocked ? 'achievement-unlocked' : 'achievement-locked';
-                const iconClass = isUnlocked ? 'text-primary' : 'text-gray-400';
+                const medalClass = isUnlocked ? `medal-${achievement.medal}` : 'text-gray-400';
                 
                 achievementsHTML += `
                     <div class="achievement-card ${achievementClass}">
-                        <div class="flex items-center">
-                            <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center mr-4">
-                                <i class="fa ${achievement.icon} ${iconClass} text-xl"></i>
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 mr-4">
+                                <i class="fa ${achievement.icon} text-2xl ${medalClass}"></i>
                             </div>
                             <div class="flex-1">
-                                <h3 class="font-bold text-lg">${achievement.name}</h3>
-                                <p class="text-gray-600">${achievement.description}</p>
-                            </div>
-                            <div class="text-right">
-                                <div class="font-bold text-primary">+${achievement.points}</div>
-                                <div class="text-sm ${isUnlocked ? 'text-green-600' : 'text-gray-500'}">
-                                    ${isUnlocked ? '已解锁' : '未解锁'}
+                                <h3 class="font-bold ${isUnlocked ? 'text-neutral' : 'text-gray-500'}">${achievement.name}</h3>
+                                <p class="text-sm ${isUnlocked ? 'text-gray-600' : 'text-gray-400'}">${achievement.description}</p>
+                                <div class="mt-2 flex justify-between items-center">
+                                    <span class="text-xs px-2 py-1 rounded-full ${isUnlocked ? 'bg-primary/20 text-primary' : 'bg-gray-200 text-gray-500'}">
+                                        ${isUnlocked ? '已解锁' : '未解锁'}
+                                    </span>
+                                    <span class="text-sm font-medium ${isUnlocked ? medalClass : 'text-gray-400'}">
+                                        <i class="fa fa-star mr-1"></i>${achievement.points}
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -1773,22 +1751,38 @@
                 `;
             });
             
+            const unlockedCount = currentUser.unlockedAchievements.length;
+            const totalCount = achievements.length;
+            const progress = Math.round((unlockedCount / totalCount) * 100);
+            
             achievementsPage.innerHTML = `
                 <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
                     <div class="bg-primary text-white p-6">
                         <div class="flex justify-between items-center">
                             <div>
-                                <h2 class="text-2xl font-bold">我的成就</h2>
-                                <p class="mt-2 opacity-90">解锁成就，赢取积分</p>
+                                <h2 class="text-2xl font-bold">成就系统</h2>
+                                <p class="opacity-90">完成挑战,解锁成就</p>
                             </div>
                             <div class="text-right">
-                                <div class="text-3xl font-bold">${unlockedAchievements.length}/${achievements.length}</div>
+                                <div class="text-3xl font-bold">${unlockedCount}/${totalCount}</div>
                                 <div class="text-sm opacity-80">成就进度</div>
                             </div>
                         </div>
                     </div>
+                    
                     <div class="p-6">
-                        <div class="grid grid-cols-1 gap-4">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center bg-primary/10 px-4 py-2 rounded-lg">
+                                <i class="fa fa-star text-yellow-500 mr-2"></i>
+                                <span class="font-medium">${currentUser.stats.points}</span>
+                                <span class="ml-1">积分</span>
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                进度: ${progress}%
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             ${achievementsHTML}
                         </div>
                     </div>
@@ -1798,8 +1792,9 @@
 
         // 加载排行榜页面
         function loadLeaderboardPage() {
-            const leaderboard = userManager.getLeaderboard();
             const leaderboardPage = document.getElementById('leaderboard-page');
+            
+            const leaderboard = userManager.getLeaderboard(10, 'points');
             
             let leaderboardHTML = '';
             
@@ -1809,26 +1804,26 @@
                 
                 if (index === 0) {
                     medalClass = 'medal-gold';
-                    medalIcon = '<i class="fa fa-trophy"></i>';
+                    medalIcon = '<i class="fa fa-trophy mr-1"></i>';
                 } else if (index === 1) {
                     medalClass = 'medal-silver';
-                    medalIcon = '<i class="fa fa-trophy"></i>';
+                    medalIcon = '<i class="fa fa-trophy mr-1"></i>';
                 } else if (index === 2) {
                     medalClass = 'medal-bronze';
-                    medalIcon = '<i class="fa fa-trophy"></i>';
+                    medalIcon = '<i class="fa fa-trophy mr-1"></i>';
                 }
                 
                 leaderboardHTML += `
                     <div class="flex items-center py-4 px-6 bg-white rounded-lg shadow-sm border border-gray-100">
                         <div class="w-8 text-center font-bold ${medalClass}">
-                            ${index + 1}
+                            ${medalIcon}${index + 1}
                         </div>
                         <div class="flex-1 ml-4">
                             <div class="font-medium">${user.username}</div>
-                            <div class="text-sm text-gray-500">最佳速度: ${user.bestWPM} WPM</div>
+                            <div class="text-sm text-gray-500">最佳速度: ${user.stats.bestWPM} WPM | 准确率: ${user.stats.bestAccuracy}%</div>
                         </div>
                         <div class="text-right">
-                            <div class="font-bold text-primary">${user.points}</div>
+                            <div class="font-bold text-primary">${user.stats.points}</div>
                             <div class="text-sm text-gray-500">积分</div>
                         </div>
                     </div>
@@ -1864,10 +1859,9 @@
 
         // 加载设置页面
         function loadSettingsPage() {
-            const user = userManager.getCurrentUser();
             const settingsPage = document.getElementById('settings-page');
             
-            if (!user) {
+            if (!currentUser) {
                 settingsPage.innerHTML = `
                     <div class="bg-white rounded-2xl shadow-xl p-8 text-center">
                         <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -1884,6 +1878,8 @@
                 document.getElementById('login-from-settings').addEventListener('click', showAuthModal);
                 return;
             }
+            
+            const userSettings = currentUser.settings || {};
             
             settingsPage.innerHTML = `
                 <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
@@ -1915,7 +1911,7 @@
                                             <div class="text-sm text-gray-500">开启或关闭打字音效</div>
                                         </div>
                                         <label class="relative inline-flex items-center cursor-pointer">
-                                            <input type="checkbox" class="sr-only peer" checked>
+                                            <input type="checkbox" class="sr-only peer" ${userSettings.soundEnabled ? 'checked' : ''}>
                                             <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                                         </label>
                                     </div>
@@ -1926,7 +1922,7 @@
                                             <div class="text-sm text-gray-500">在游戏中显示实时速度和准确率</div>
                                         </div>
                                         <label class="relative inline-flex items-center cursor-pointer">
-                                            <input type="checkbox" class="sr-only peer" checked>
+                                            <input type="checkbox" class="sr-only peer" ${userSettings.highlightEnabled ? 'checked' : ''}>
                                             <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                                         </label>
                                     </div>
@@ -1939,20 +1935,20 @@
                                     <div class="flex items-center justify-between">
                                         <div>
                                             <div class="font-medium">用户名</div>
-                                            <div class="text-sm text-gray-500">${user.username}</div>
+                                            <div class="text-sm text-gray-500">${currentUser.username}</div>
                                         </div>
-                                        <button class="px-4 py-2 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200">
-                                            更改
+                                        <button class="px-4 py-2 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200" disabled>
+                                            暂不支持更改
                                         </button>
                                     </div>
                                     
                                     <div class="flex items-center justify-between">
                                         <div>
                                             <div class="font-medium">邮箱</div>
-                                            <div class="text-sm text-gray-500">${user.email}</div>
+                                            <div class="text-sm text-gray-500">${currentUser.email}</div>
                                         </div>
-                                        <button class="px-4 py-2 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200">
-                                            更改
+                                        <button class="px-4 py-2 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200" disabled>
+                                            暂不支持更改
                                         </button>
                                     </div>
                                     
@@ -1961,8 +1957,8 @@
                                             <div class="font-medium">密码</div>
                                             <div class="text-sm text-gray-500">********</div>
                                         </div>
-                                        <button class="px-4 py-2 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200">
-                                            更改
+                                        <button class="px-4 py-2 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200" disabled>
+                                            暂不支持更改
                                         </button>
                                     </div>
                                 </div>
@@ -1980,188 +1976,9 @@
             
             document.getElementById('logout-from-settings').addEventListener('click', logout);
         }
-                // 在 Typegame1.html 的 script 标签内添加以下代码：
 
-        // API服务类
-        class ApiService {
-            constructor() {
-                this.baseURL = 'http://localhost:5000/api'; // 后端API地址
-                this.token = localStorage.getItem('authToken');
-            }
-
-            setToken(token) {
-                this.token = token;
-                localStorage.setItem('authToken', token);
-            }
-
-            removeToken() {
-                this.token = null;
-                localStorage.removeItem('authToken');
-            }
-
-            async request(endpoint, options = {}) {
-                const url = `${this.baseURL}${endpoint}`;
-                const config = {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...options.headers,
-                    },
-                    ...options,
-                };
-
-                if (this.token) {
-                    config.headers.Authorization = `Bearer ${this.token}`;
-                }
-
-                try {
-                    const response = await fetch(url, config);
-                    const data = await response.json();
-
-                    if (!response.ok) {
-                        throw new Error(data.message || '请求失败');
-                    }
-
-                    return data;
-                } catch (error) {
-                    console.error('API请求错误:', error);
-                    throw error;
-                }
-            }
-
-            // 认证相关
-            async register(userData) {
-                return this.request('/auth/register', {
-                    method: 'POST',
-                    body: JSON.stringify(userData),
-                });
-            }
-
-            async login(credentials) {
-                const result = await this.request('/auth/login', {
-                    method: 'POST',
-                    body: JSON.stringify(credentials),
-                });
-                
-                if (result.success && result.token) {
-                    this.setToken(result.token);
-                }
-                
-                return result;
-            }
-
-            async getCurrentUser() {
-                return this.request('/auth/me');
-            }
-
-            // 游戏相关
-            async saveGameResult(gameData) {
-                return this.request('/games/save', {
-                    method: 'POST',
-                    body: JSON.stringify(gameData),
-                });
-            }
-
-            async getGameHistory(page = 1, limit = 10) {
-                return this.request(`/games/history?page=${page}&limit=${limit}`);
-            }
-
-            // 用户相关
-            async updateSettings(settings) {
-                return this.request('/users/settings', {
-                    method: 'PUT',
-                    body: JSON.stringify(settings),
-                });
-            }
-
-            async getLeaderboard(limit = 10, sortBy = 'points') {
-                return this.request(`/users/leaderboard?limit=${limit}&sortBy=${sortBy}`);
-            }
-
-            // 成就相关
-            async getAchievements() {
-                return this.request('/achievements');
-            }
-        }
-
-        // 创建全局API服务实例
-        const apiService = new ApiService();
-
-        // 然后需要修改现有的用户管理类，集成后端API
-        class UserManager {
-            constructor() {
-                this.currentUser = null;
-            }
-            
-            // 修改登录方法，使用后端API
-            async login(username, password, rememberMe = false) {
-                try {
-                    const result = await apiService.login({ username, password });
-                    
-                    if (result.success) {
-                        this.currentUser = result.user;
-                        // 更新UI
-                        updateUIForLoggedInUser(result.user);
-                        return { success: true, message: '登录成功', user: result.user };
-                    } else {
-                        return { success: false, message: result.message };
-                    }
-                } catch (error) {
-                    return { success: false, message: error.message };
-                }
-            }
-            
-            // 修改注册方法
-            async register(username, email, password) {
-                try {
-                    const result = await apiService.register({ username, email, password });
-                    
-                    if (result.success) {
-                        return { success: true, message: '注册成功', user: result.user };
-                    } else {
-                        return { success: false, message: result.message };
-                    }
-                } catch (error) {
-                    return { success: false, message: error.message };
-                }
-            }
-            
-            // 修改保存游戏结果方法
-            async saveGameResult(gameData) {
-                try {
-                    const result = await apiService.saveGameResult(gameData);
-                    return result;
-                } catch (error) {
-                    console.error('保存游戏结果失败:', error);
-                    return { success: false, message: '保存失败' };
-                }
-            }
-            
-            // 其他方法也需要相应修改...
-        }
-
-        // 初始化时检查登录状态
-        async function checkAuthStatus() {
-            try {
-                const token = localStorage.getItem('authToken');
-                if (token) {
-                    const result = await apiService.getCurrentUser();
-                    if (result.success) {
-                        updateUIForLoggedInUser(result.user);
-                    } else {
-                        apiService.removeToken();
-                    }
-                }
-            } catch (error) {
-                console.error('检查登录状态失败:', error);
-                apiService.removeToken();
-            }
-        }
-
-        // 在DOM加载完成后调用
-        document.addEventListener('DOMContentLoaded', function() {
-            checkAuthStatus();
-            // 其他初始化代码...
-        });
+        // 启动应用
+        document.addEventListener('DOMContentLoaded', initializeApp);
     </script>
 </body>
 </html>
