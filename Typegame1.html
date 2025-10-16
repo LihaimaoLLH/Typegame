@@ -1134,6 +1134,7 @@
             startTime: null,
             timer: null,
             timeLeft: 120,
+            gameDuration: 120,
             score: 0,
             wpm: 0,
             accuracy: 0,
@@ -1170,6 +1171,34 @@
         const achievementNotification = document.getElementById('achievement-notification');
         const achievementText = document.getElementById('achievement-text');
         const achievementPoints = document.getElementById('achievement-points');
+        // listener tracking for proper cleanup and to avoid duplicate listeners
+        const __listeners = [];
+        let __listenersInitialized = false;
+
+        function addListener(target, type, handler, options) {
+            if (!target) return;
+            target.addEventListener(type, handler, options);
+            __listeners.push({ target, type, handler, options });
+        }
+
+        function removeAllListeners() {
+            for (const { target, type, handler, options } of __listeners) {
+                try {
+                    target.removeEventListener(type, handler, options);
+                } catch (e) {
+                    // ignore
+                }
+            }
+            __listeners.length = 0;
+            __listenersInitialized = false;
+        }
+
+        // Ensure sentence preserves whitespace
+        sentenceElement.style.whiteSpace = 'pre-wrap';
+
+        // Sentence spans cache (to avoid rebuilding DOM on every keystroke)
+        gameState._spans = [];
+        gameState._activeIndex = -1;
 
         // 初始化应用
         function initializeApp() {
@@ -1177,10 +1206,16 @@
             checkAuthStatus();
             
             // 初始化事件监听器
-            initializeGameEventListeners();
-            initializeNavigationEventListeners();
-            initializeModalEventListeners();
-            initializeUIEventListeners();
+            // Avoid re-adding listeners if initializeApp called multiple times
+            if (!__listenersInitialized) {
+                initializeGameEventListeners();
+                initializeNavigationEventListeners();
+                initializeModalEventListeners();
+                initializeUIEventListeners();
+                __listenersInitialized = true;
+                // Ensure listeners are removed on page unload to prevent leaks in SPA navigation
+                addListener(window, 'beforeunload', removeAllListeners);
+            }
         }
 
         // 检查登录状态
@@ -1201,155 +1236,124 @@
 
         // 初始化游戏事件监听器
         function initializeGameEventListeners() {
-            startBtn.addEventListener('click', startGame);
-            pauseBtn.addEventListener('click', togglePause);
-            typingInput.addEventListener('input', handleTyping);
-            difficultySelect.addEventListener('change', function() {
+            addListener(startBtn, 'click', startGame);
+            addListener(pauseBtn, 'click', togglePause);
+            addListener(typingInput, 'input', handleTyping);
+            addListener(difficultySelect, 'change', function() {
                 gameState.currentDifficulty = this.value;
             });
-            playAgainBtn.addEventListener('click', function() {
+            addListener(playAgainBtn, 'click', function() {
                 hideGameOverModal();
                 showPage('home-page');
             });
-            
             // 分享按钮
-            shareBtn.addEventListener('click', shareResults);
+            addListener(shareBtn, 'click', shareResults);
         }
 
         // 初始化导航事件监听器
         function initializeNavigationEventListeners() {
             // 桌面端导航
-            document.getElementById('home-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                showPage('home-page');
-            });
-            
-            document.getElementById('practice-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                showPage('practice-page');
-                loadPracticePage();
-            });
-            
-            document.getElementById('achievements-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                showPage('achievements-page');
-                loadAchievementsPage();
-            });
-            
-            document.getElementById('leaderboard-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                showPage('leaderboard-page');
-                loadLeaderboardPage();
-            });
-            
-            document.getElementById('settings-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                showPage('settings-page');
-                loadSettingsPage();
-            });
-            
-            // 移动端导航
-            document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
-            
-            document.querySelector('.home-mobile-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                showPage('home-page');
-                hideMobileMenu();
-            });
-            
-            document.querySelector('.practice-mobile-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                showPage('practice-page');
-                loadPracticePage();
-                hideMobileMenu();
-            });
-            
-            document.querySelector('.achievements-mobile-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                showPage('achievements-page');
-                loadAchievementsPage();
-                hideMobileMenu();
-            });
-            
-            document.querySelector('.leaderboard-mobile-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                showPage('leaderboard-page');
-                loadLeaderboardPage();
-                hideMobileMenu();
-            });
-            
-            document.querySelector('.settings-mobile-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                showPage('settings-page');
-                loadSettingsPage();
-                hideMobileMenu();
-            });
-            
-            // 移动端登录按钮
-            document.querySelector('#mobile-login-section button').addEventListener('click', function() {
-                showAuthModal();
-                hideMobileMenu();
-            });
-            
-            // 移动端退出按钮
-            document.getElementById('mobile-logout-btn').addEventListener('click', function() {
-                logout();
-                hideMobileMenu();
-            });
+    addListener(document.getElementById('home-link'), 'click', function(e) {
+        e.preventDefault();
+        showPage('home-page');
+    });
+
+    addListener(document.getElementById('practice-link'), 'click', function(e) {
+        e.preventDefault();
+        showPage('practice-page');
+        loadPracticePage();
+    });
+
+    addListener(document.getElementById('achievements-link'), 'click', function(e) {
+        e.preventDefault();
+        showPage('achievements-page');
+        loadAchievementsPage();
+    });
+
+    addListener(document.getElementById('leaderboard-link'), 'click', function(e) {
+        e.preventDefault();
+        showPage('leaderboard-page');
+        loadLeaderboardPage();
+    });
+
+    addListener(document.getElementById('settings-link'), 'click', function(e) {
+        e.preventDefault();
+        showPage('settings-page');
+        loadSettingsPage();
+    });
+
+    // 移动端导航
+    addListener(document.getElementById('mobile-menu-btn'), 'click', toggleMobileMenu);
+
+    addListener(document.querySelector('.home-mobile-link'), 'click', function(e) {
+        e.preventDefault();
+        showPage('home-page');
+        hideMobileMenu();
+    });
+
+    addListener(document.querySelector('.practice-mobile-link'), 'click', function(e) {
+        e.preventDefault();
+        showPage('practice-page');
+        loadPracticePage();
+        hideMobileMenu();
+    });
+
+    addListener(document.querySelector('.achievements-mobile-link'), 'click', function(e) {
+        e.preventDefault();
+        showPage('achievements-page');
+        loadAchievementsPage();
+        hideMobileMenu();
+    });
+
+    addListener(document.querySelector('.leaderboard-mobile-link'), 'click', function(e) {
+        e.preventDefault();
+        showPage('leaderboard-page');
+        loadLeaderboardPage();
+        hideMobileMenu();
+    });
+
+    addListener(document.querySelector('.settings-mobile-link'), 'click', function(e) {
+        e.preventDefault();
+        showPage('settings-page');
+        loadSettingsPage();
+        hideMobileMenu();
+    });
+
+    // 移动端登录按钮
+    addListener(document.querySelector('#mobile-login-section button'), 'click', function() {
+        showAuthModal();
+        hideMobileMenu();
+    });
+
+    // 移动端退出按钮
+    addListener(document.getElementById('mobile-logout-btn'), 'click', function() {
+        logout();
+        hideMobileMenu();
+    });
         }
 
         // 初始化模态框事件监听器
         function initializeModalEventListeners() {
-            // 登录按钮
-            document.getElementById('login-btn').addEventListener('click', showAuthModal);
-            
-            // 退出按钮
-            document.getElementById('logout-btn').addEventListener('click', logout);
-            
-            // 移动端退出按钮
-            document.getElementById('mobile-logout-btn').addEventListener('click', logout);
-            
-            // 关闭模态框按钮
-            document.getElementById('close-auth-modal').addEventListener('click', hideAuthModal);
-            
-            // 登录/注册标签切换
-            document.getElementById('login-tab').addEventListener('click', function() {
-                showLoginForm();
-            });
-            
-            document.getElementById('register-tab').addEventListener('click', function() {
-                showRegisterForm();
-            });
-            
-            // 表单提交
-            document.getElementById('login-form').addEventListener('submit', function(e) {
-                e.preventDefault();
-                handleLogin();
-            });
-            
-            document.getElementById('register-form').addEventListener('submit', function(e) {
-                e.preventDefault();
-                handleRegister();
-            });
-            
-            // 点击模态框外部关闭
-            document.getElementById('auth-modal').addEventListener('click', function(e) {
-                if (e.target === this) {
-                    hideAuthModal();
-                }
-            });
-            
-            document.getElementById('game-over-modal').addEventListener('click', function(e) {
-                if (e.target === this) {
-                    hideGameOverModal();
-                }
-            });
+            addListener(document.getElementById('login-btn'), 'click', showAuthModal);
+
+            addListener(document.getElementById('logout-btn'), 'click', logout);
+
+            addListener(document.getElementById('close-auth-modal'), 'click', hideAuthModal);
+
+            addListener(document.getElementById('login-tab'), 'click', function() { showLoginForm(); });
+            addListener(document.getElementById('register-tab'), 'click', function() { showRegisterForm(); });
+
+            addListener(document.getElementById('login-form'), 'submit', function(e) { e.preventDefault(); handleLogin(); });
+            addListener(document.getElementById('register-form'), 'submit', function(e) { e.preventDefault(); handleRegister(); });
+
+            addListener(document.getElementById('auth-modal'), 'click', function(e) { if (e.target === this) hideAuthModal(); });
+            addListener(document.getElementById('game-over-modal'), 'click', function(e) { if (e.target === this) hideGameOverModal(); });
         }
 
         // 初始化UI事件监听器
         function initializeUIEventListeners() {
             // 添加键盘快捷键
-            document.addEventListener('keydown', function(e) {
+            addListener(document, 'keydown', function(e) {
                 // Ctrl+Enter 开始/暂停游戏
                 if (e.ctrlKey && e.key === 'Enter') {
                     if (gameState.isPlaying) {
@@ -1592,7 +1596,9 @@
             
             gameState.isPlaying = true;
             gameState.isPaused = false;
-            gameState.timeLeft = 120;
+            // determine duration (user setting > gameState.gameDuration)
+            gameState.gameDuration = (currentUser && currentUser.settings && currentUser.settings.gameDuration) ? currentUser.settings.gameDuration : gameState.gameDuration;
+            gameState.timeLeft = gameState.gameDuration;
             gameState.score = 0;
             gameState.wpm = 0;
             gameState.accuracy = 0;
@@ -1635,60 +1641,91 @@
 
         // 开始计时器
         function startTimer() {
+            // Stop any existing timer
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+                gameState.timer = null;
+            }
+
             gameState.startTime = Date.now();
-            
+
+            // Use a single interval (250ms) but compute timeLeft from startTime to avoid drift
+            let lastDisplayed = null;
             gameState.timer = setInterval(() => {
-                if (!gameState.isPaused) {
-                    gameState.timeLeft--;
+                if (gameState.isPaused || !gameState.isPlaying) return;
+
+                const elapsedMs = Date.now() - gameState.startTime;
+                const remaining = Math.max(0, Math.ceil(gameState.gameDuration - (elapsedMs / 1000)));
+
+                if (remaining !== lastDisplayed) {
+                    lastDisplayed = remaining;
+                    gameState.timeLeft = remaining;
                     timerElement.textContent = `${gameState.timeLeft}sec`;
-                    
-                    // 计算实时WPM
+                    // update stats less frequently (on timer tick)
                     calculateStats();
                     updateStatsDisplay();
-                    
-                    if (gameState.timeLeft <= 0) {
-                        endGame();
-                    }
                 }
-            }, 1000);
+
+                if (remaining <= 0) {
+                    endGame();
+                }
+            }, 250);
         }
 
         // 处理输入
         function handleTyping(e) {
             if (!gameState.isPlaying || gameState.isPaused) return;
-            
-            const newTypedSentence = e.target.value;
-            const oldTypedSentence = gameState.typedSentence;
-            gameState.typedSentence = newTypedSentence;
-            gameState.totalChars++;
-            
-            // 播放打字音效
-            if (newTypedSentence.length > oldTypedSentence.length) {
-                userManager.playSound('typing');
-            }
-            
-            // 计算正确字符数
-            const currentIndex = gameState.typedSentence.length - 1;
-            if (currentIndex >= 0) {
-                if (gameState.typedSentence[currentIndex] === gameState.currentSentence[currentIndex]) {
-                    gameState.correctChars++;
-                    // 播放正确音效（只在正确时播放）
-                    if (newTypedSentence.length > oldTypedSentence.length) {
-                        userManager.playSound('correct');
-                    }
+
+            const newTyped = e.target.value;
+            const oldTyped = gameState.typedSentence;
+            const newLen = newTyped.length;
+            const oldLen = oldTyped.length;
+            const delta = newLen - oldLen;
+
+            // Only count added characters (not deletions)
+            if (delta > 0) {
+                gameState.totalChars += delta;
+                // prefer the SoundManager typing throttle if available
+                if (userManager.soundManager && typeof userManager.soundManager.playTyping === 'function') {
+                    userManager.soundManager.playTyping();
                 } else {
-                    // 播放错误音效
-                    userManager.playSound('error');
+                    userManager.playSound('typing');
                 }
             }
-            
+
+            gameState.typedSentence = newTyped;
+
+            // Update only affected spans
+            const minLen = Math.min(newLen, gameState.currentSentence.length);
+
+            // Update characters that changed
+            for (let i = 0; i < minLen; i++) {
+                if (oldTyped[i] !== newTyped[i]) {
+                    updateCharSpan(i, newTyped[i] === gameState.currentSentence[i]);
+                    if (newTyped[i] === gameState.currentSentence[i]) {
+                        gameState.correctChars++;
+                        userManager.playSound('correct');
+                    } else {
+                        userManager.playSound('error');
+                    }
+                }
+            }
+
+            // If typed beyond sentence length, mark extras as incorrect (don't create new spans)
+            if (newLen > gameState.currentSentence.length) {
+                // nothing to update in spans; count as errors
+                gameState.errors = gameState.totalChars - gameState.correctChars;
+            }
+
+            // Update active char highlight
+            updateActiveSpan(newLen);
+
             // 计算打字速度和准确率
             calculateStats();
-            
-            // 更新UI
+
+            // 更新UI（stats already updated above）
             updateStatsDisplay();
-            updateSentenceDisplay();
-            
+
             // 检查是否完成句子
             if (gameState.typedSentence === gameState.currentSentence) {
                 completeSentence();
@@ -1733,24 +1770,57 @@
 
         // 更新句子显示
         function updateSentenceDisplay() {
-            let html = '';
-            const chars = gameState.currentSentence.split('');
-            
-            for (let i = 0; i < chars.length; i++) {
-                if (i < gameState.typedSentence.length) {
-                    if (gameState.typedSentence[i] === chars[i]) {
-                        html += `<span class="char-correct">${chars[i]}</span>`;
-                    } else {
-                        html += `<span class="char-incorrect">${chars[i]}</span>`;
-                    }
-                } else if (i === gameState.typedSentence.length) {
-                    html += `<span class="typing-active">${chars[i]}</span>`;
-                } else {
-                    html += chars[i];
-                }
+            // Deprecated: prefer per-span updates via updateCharSpan and updateActiveSpan
+            // Fallback: re-render spans if they don't exist
+            if (!gameState._spans || gameState._spans.length === 0) {
+                renderSentenceSpans(gameState.currentSentence);
             }
-            
-            sentenceElement.innerHTML = html;
+        }
+
+        function renderSentenceSpans(text) {
+            // Clear existing
+            sentenceElement.innerHTML = '';
+            gameState._spans = [];
+            gameState._activeIndex = -1;
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const span = document.createElement('span');
+                span.className = '';
+                span.dataset.index = i;
+                // use textContent to avoid HTML injection
+                span.textContent = ch;
+                sentenceElement.appendChild(span);
+                gameState._spans.push(span);
+            }
+
+            // ensure trailing text nodes are not needed, preserve whitespace
+        }
+
+        function updateCharSpan(index, correct) {
+            const span = gameState._spans[index];
+            if (!span) return;
+            span.classList.remove('char-correct', 'char-incorrect');
+            if (correct) {
+                span.classList.add('char-correct');
+            } else {
+                span.classList.add('char-incorrect');
+            }
+        }
+
+        function updateActiveSpan(activeIndex) {
+            if (gameState._activeIndex === activeIndex) return;
+            // remove previous
+            if (gameState._activeIndex >= 0 && gameState._spans[gameState._activeIndex]) {
+                gameState._spans[gameState._activeIndex].classList.remove('typing-active');
+            }
+            // set new
+            if (activeIndex >= 0 && gameState._spans[activeIndex]) {
+                gameState._spans[activeIndex].classList.add('typing-active');
+                gameState._activeIndex = activeIndex;
+            } else {
+                gameState._activeIndex = -1;
+            }
         }
 
         // 完成句子
@@ -1766,7 +1836,9 @@
                 selectRandomSentence();
                 typingInput.value = '';
                 gameState.typedSentence = '';
-                updateSentenceDisplay();
+                // Render new sentence spans
+                renderSentenceSpans(gameState.currentSentence);
+                updateActiveSpan(0);
             }, 500);
         }
 
@@ -1919,6 +1991,8 @@
             if (gameState.timer) {
                 clearInterval(gameState.timer);
             }
+
+            // keep listeners (not removing global listeners here). If you want full cleanup call removeAllListeners()
             
             // 更新UI
             timerElement.textContent = '120sec';
@@ -1929,6 +2003,9 @@
             errorsElement.textContent = '0';
             typingInput.value = '';
             sentenceElement.textContent = '准备好了吗?点击开始按钮,然后输入显示的英文句子.';
+            // reset spans
+            gameState._spans = [];
+            gameState._activeIndex = -1;
         }
 
         // 练习模式页面初始化
@@ -2043,8 +2120,9 @@
                     // 修改计时器显示
                     timerElement.textContent = "无时间限制";
                     
-                    // 显示句子
-                    sentenceElement.textContent = customText;
+                    // 显示句子 (render spans for incremental updates)
+                    gameState.currentSentence = customText;
+                    renderSentenceSpans(customText);
                     
                     // 设置游戏状态
                     gameState.startTime = new Date();
