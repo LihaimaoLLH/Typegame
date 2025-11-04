@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>打字练习游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --light-gray: #f3f4f6;
+            --dark-gray: #1f2937;
+            --glass-bg: rgba(255, 255, 255, 0.2);
+            --glass-border: rgba(255, 255, 255, 0.18);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-gray);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 玻璃拟态导航栏 */
+        .header {
+            backdrop-filter: blur(10px);
+            background: var(--glass-bg);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 0.5rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            color: #e2e8f0;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: white;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .login-btn {
+            background: white;
+            color: var(--primary-color);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .login-btn:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+        
+        .logout-btn {
+            background: transparent;
+            color: white;
+            border: 1px solid white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background: white;
+            color: var(--primary-color);
+        }
+        
+        /* 移动端菜单按钮 */
+        .menu-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            padding: 2rem 0;
+        }
+        
+        /* 游戏卡片 */
+        .game-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .game-stats {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+        }
+        
+        .game-controls {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .control-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .primary-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .primary-btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+        
+        .secondary-btn {
+            background: var(--light-gray);
+            color: var(--dark-gray);
+        }
+        
+        .secondary-btn:hover {
+            background: #e2e8f0;
+        }
+        
+        .secondary-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 游戏设置 */
+        .game-settings {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .setting-label {
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+            margin-bottom: 0.25rem;
+        }
+        
+        .setting-select {
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background: white;
+        }
+        
+        /* 打字区域 */
+        .typing-area {
+            margin-bottom: 1.5rem;
+        }
+        
+        .sentence-display {
+            font-size: 1.25rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+            min-height: 6rem;
+        }
+        
+        .sentence-char {
+            display: inline-block;
+            margin: 0 0.05em;
+            transition: all 0.1s ease;
+        }
+        
+        .char-correct {
+            color: var(--success-color);
+        }
+        
+        .char-incorrect {
+            color: var(--danger-color);
+            background-color: rgba(239, 68, 68, 0.1);
+            text-decoration: underline;
+        }
+        
+        .char-pending {
+            color: var(--secondary-color);
+        }
+        
+        .typing-active {
+            border-bottom: 3px solid var(--primary-color);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .typing-input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+        
+        .typing-input:focus {
+            border-color: var(--primary-color);
+        }
+        
+        /* 进度条 */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+        
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark-gray);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--secondary-color);
+            transition: color 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            color: var(--dark-gray);
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark-gray);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-error {
+            color: var(--danger-color);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .form-button {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .form-button:hover {
+            background: #2563eb;
+        }
+        
+        .auth-message {
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 6px;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .auth-message.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            display: block;
+        }
+        
+        .auth-message.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            display: block;
+        }
+        
+        /* 分页内容 */
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .mobile-menu {
+                position: fixed;
+                top: 0;
+                right: -300px;
+                width: 300px;
+                height: 100vh;
+                background: white;
+                box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+                transition: right 0.3s ease;
+                z-index: 3000;
+                padding: 2rem;
+            }
+            
+            .mobile-menu.active {
+                right: 0;
+            }
+            
+            .mobile-menu-close {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                cursor: pointer;
+                color: var(--secondary-color);
+            }
+            
+            .mobile-nav-links {
+                list-style: none;
+                margin-top: 2rem;
+            }
+            
+            .mobile-nav-links li {
+                margin-bottom: 1.5rem;
+            }
+            
+            .mobile-nav-links a {
+                color: var(--dark-gray);
+                text-decoration: none;
+                font-weight: 500;
+                display: block;
+                padding: 0.5rem 0;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .game-stats {
+                justify-content: space-around;
+            }
+            
+            .game-controls {
+                justify-content: center;
+            }
+        }
+        
+        /* 额外的模态框和页面样式 */
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .auth-tab {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--secondary-color);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .auth-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .form-switch {
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--secondary-color);
+        }
+        
+        .form-switch a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .form-switch a:hover {
+            text-decoration: underline;
+        }
+        
+        /* 游戏结束模态框 */
+        .game-over-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .game-over-stat {
+            text-align: center;
+            padding: 1rem;
+            background: var(--light-gray);
+            border-radius: 8px;
+        }
+        
+        .game-over-stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .game-over-stat-label {
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+        }
+        
+        /* 排行榜页面 */
+        .leaderboard-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaderboard-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1.5rem;
+        }
+        
+        .leaderboard-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .leaderboard-description {
+            opacity: 0.9;
+        }
+        
+        .leaderboard-content {
+            padding: 1.5rem;
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+        
+        .leaderboard-item.current-user {
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .leaderboard-rank {
+            font-weight: bold;
+            width: 50px;
+            text-align: center;
+        }
+        
+        .leaderboard-user {
+            flex: 1;
+        }
+        
+        .leaderboard-username {
+            font-weight: 500;
+        }
+        
+        .leaderboard-stats {
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+        }
+        
+        .leaderboard-score {
+            text-align: right;
+        }
+        
+        .leaderboard-points {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .leaderboard-points-label {
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+        }
+        
+        /* 成就页面 */
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+        
+        .achievement-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .achievement-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .achievement-unlocked {
+            border-color: var(--success-color);
+        }
+        
+        .achievement-locked {
+            opacity: 0.6;
+        }
+        
+        .achievement-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .achievement-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+            font-size: 1.25rem;
+        }
+        
+        .achievement-info {
+            flex: 1;
+        }
+        
+        .achievement-name {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .achievement-description {
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+        }
+        
+        .achievement-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.75rem;
+        }
+        
+        .achievement-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+        }
+        
+        .achievement-points {
+            font-weight: 500;
+        }
+        
+        .medal-gold {
+            color: #f59e0b;
+        }
+        
+        .medal-silver {
+            color: #9ca3af;
+        }
+        
+        .medal-bronze {
+            color: #d97706;
+        }
+        
+        /* 设置页面 */
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+        
+        .settings-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            color: var(--dark-gray);
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-info {
+            flex: 1;
+        }
+        
+        .setting-name {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .setting-description {
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+        }
+        
+        .setting-control {
+            margin-left: 1rem;
+        }
+        
+        .setting-toggle {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .setting-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #e2e8f0;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: var(--primary-color);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* 练习页面 */
+        .practice-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .practice-mode-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .practice-mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .practice-mode-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        
+        .practice-mode-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .practice-mode-description {
+            color: var(--secondary-color);
+            font-size: 0.875rem;
+        }
+        
+        .custom-text-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .custom-text-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+        
+        .custom-text-area {
+            width: 100%;
+            min-height: 100px;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            resize: vertical;
+        }
+        
+        /* 加载状态 */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--light-gray);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--secondary-color);
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .empty-state-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .empty-state-description {
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="#" class="logo">
+                    <i class="fa fa-keyboard-o"></i>
+                    <span>打字大师</span>
+                </a>
+                
+                <ul class="nav-links">
+                    <li><a href="#" data-page="game">游戏</a></li>
+                    <li><a href="#" data-page="practice">练习</a></li>
+                    <li><a href="#" data-page="achievements">成就</a></li>
+                    <li><a href="#" data-page="leaderboard">排行榜</a></li>
+                    <li><a href="#" data-page="settings">设置</a></li>
+                </ul>
+                
+                <div class="user-section" id="user-section">
+                    <button class="login-btn" id="login-button">登录/注册</button>
+                </div>
+                
+                <button class="menu-toggle" id="menu-toggle">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- 移动端菜单 -->
+    <div class="mobile-menu" id="mobile-menu">
+        <button class="mobile-menu-close" id="mobile-menu-close">
+            <i class="fa fa-times"></i>
+        </button>
+        
+        <ul class="mobile-nav-links">
+            <li><a href="#" data-page="game">游戏</a></li>
+            <li><a href="#" data-page="practice">练习</a></li>
+            <li><a href="#" data-page="achievements">成就</a></li>
+            <li><a href="#" data-page="leaderboard">排行榜</a></li>
+            <li><a href="#" data-page="settings">设置</a></li>
+            <li id="mobile-user-section">
+                <button class="login-btn" id="mobile-login-button">登录/注册</button>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- 主内容区域 -->
+    <main class="main-content">
+        <div class="container">
+            <!-- 游戏页面 -->
+            <div class="page-content active" id="game-page">
+                <div class="game-card">
+                    <div class="game-header">
+                        <div class="game-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="timer-display">00:00</div>
+                                <div class="stat-label">时间</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="wpm-display">0</div>
+                                <div class="stat-label">WPM</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="accuracy-display">0%</div>
+                                <div class="stat-label">准确率</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="score-display">0</div>
+                                <div class="stat-label">得分</div>
+                            </div>
+                        </div>
+                        
+                        <div class="game-controls">
+                            <button class="control-btn primary-btn" id="start-game-button">
+                                <i class="fa fa-play"></i>
+                                <span>开始游戏</span>
+                            </button>
+                            <button class="control-btn secondary-btn" id="pause-game-button" disabled>
+                                <i class="fa fa-pause"></i>
+                                <span>暂停</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="game-settings">
+                        <div class="setting-group">
+                            <label class="setting-label" for="difficulty-select">难度</label>
+                            <select id="difficulty-select" class="setting-select">
+                                <option value="easy">简单</option>
+                                <option value="medium" selected>中等</option>
+                                <option value="hard">困难</option>
+                                <option value="expert">专家</option>
+                            </select>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <label class="setting-label" for="game-duration-setting">游戏时长</label>
+                            <select id="game-duration-setting" class="setting-select">
+                                <option value="60">60秒</option>
+                                <option value="120">120秒</option>
+                                <option value="180">180秒</option>
+                                <option value="300">300秒</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="typing-area">
+                        <div class="sentence-display" id="sentence-display"></div>
+                        <input type="text" class="typing-input" id="typing-input" placeholder="开始输入..." disabled>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 练习页面 -->
+            <div class="page-content" id="practice-page">
+                <h2 style="text-align: center; color: white; margin-bottom: 2rem;">选择练习模式</h2>
+                
+                <div class="practice-modes">
+                    <div class="practice-mode-card" data-mode="basic">
+                        <div class="practice-mode-icon">
+                            <i class="fa fa-font"></i>
+                        </div>
+                        <h3 class="practice-mode-title">基础打字</h3>
+                        <p class="practice-mode-description">练习基本的打字技巧和速度</p>
+                    </div>
+                    
+                    <div class="practice-mode-card" data-mode="english">
+                        <div class="practice-mode-icon">
+                            <i class="fa fa-language"></i>
+                        </div>
+                        <h3 class="practice-mode-title">英文文章</h3>
+                        <p class="practice-mode-description">通过英文文章提高打字速度</p>
+                    </div>
+                    
+                    <div class="practice-mode-card" data-mode="code">
+                        <div class="practice-mode-icon">
+                            <i class="fa fa-code"></i>
+                        </div>
+                        <h3 class="practice-mode-title">代码练习</h3>
+                        <p class="practice-mode-description">练习编程代码的快速输入</p>
+                    </div>
+                    
+                    <div class="practice-mode-card" data-mode="challenge">
+                        <div class="practice-mode-icon">
+                            <i class="fa fa-trophy"></i>
+                        </div>
+                        <h3 class="practice-mode-title">挑战模式</h3>
+                        <p class="practice-mode-description">接受特定的打字挑战任务</p>
+                    </div>
+                </div>
+                
+                <div class="custom-text-section">
+                    <h3 class="custom-text-title">自定义练习文本</h3>
+                    <textarea class="custom-text-area" placeholder="在此输入你想要练习的文本..."></textarea>
+                    <button class="control-btn primary-btn" id="start-custom-practice">
+                        <i class="fa fa-play"></i>
+                        <span>开始练习</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 成就页面 -->
+            <div class="page-content" id="achievements-page"></div>
+            
+            <!-- 排行榜页面 -->
+            <div class="page-content" id="leaderboard-page"></div>
+            
+            <!-- 设置页面 -->
+            <div class="page-content" id="settings-page"></div>
+        </div>
+    </main>
+    
+    <!-- 认证模态框 -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">登录/注册</h2>
+                <button class="close-modal" id="close-auth-modal">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="auth-message" id="auth-message"></div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-form="login">登录</div>
+                <div class="auth-tab" data-form="register">注册</div>
+            </div>
+            
+            <form class="auth-form active" id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="login-username">用户名</label>
+                    <input type="text" class="form-input" id="login-username" placeholder="请输入用户名" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="login-password">密码</label>
+                    <input type="password" class="form-input" id="login-password" placeholder="请输入密码" required>
+                </div>
+                
+                <button type="submit" class="form-button">登录</button>
+                
+                <div class="form-switch">
+                    还没有账号？ <a href="#" id="switch-to-register">立即注册</a>
+                </div>
+            </form>
+            
+            <form class="auth-form" id="register-form">
+                <div class="form-group">
+                    <label class="form-label" for="register-username">用户名</label>
+                    <input type="text" class="form-input" id="register-username" placeholder="请输入用户名" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="register-email">邮箱</label>
+                    <input type="email" class="form-input" id="register-email" placeholder="请输入邮箱" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="register-password">密码</label>
+                    <input type="password" class="form-input" id="register-password" placeholder="请设置密码" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="register-confirm-password">确认密码</label>
+                    <input type="password" class="form-input" id="register-confirm-password" placeholder="请再次输入密码" required>
+                </div>
+                
+                <button type="submit" class="form-button">注册</button>
+                
+                <div class="form-switch">
+                    已有账号？ <a href="#" id="switch-to-login">立即登录</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 游戏结束模态框 -->
+    <div class="modal-overlay" id="game-over-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">游戏结束</h2>
+                <button class="close-modal" id="close-game-over-modal">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="game-over-stats">
+                <div class="game-over-stat">
+                    <div class="game-over-stat-value" id="final-wpm"></div>
+                    <div class="game-over-stat-label">打字速度</div>
+                </div>
+                
+                <div class="game-over-stat">
+                    <div class="game-over-stat-value" id="final-accuracy"></div>
+                    <div class="game-over-stat-label">准确率</div>
+                </div>
+                
+                <div class="game-over-stat">
+                    <div class="game-over-stat-value" id="final-score"></div>
+                    <div class="game-over-stat-label">最终得分</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                <button class="control-btn primary-btn" style="flex: 1;" id="play-again-button">
+                    <i class="fa fa-refresh"></i>
+                    <span>再玩一次</span>
+                </button>
+                
+                <button class="control-btn secondary-btn" style="flex: 1;" id="share-results-button">
+                    <i class="fa fa-share-alt"></i>
+                    <span>分享成绩</span>
+                </button>
+            </div>
+            
+            <button class="control-btn secondary-btn" style="width: 100%;" id="view-leaderboard-button">
+                <i class="fa fa-trophy"></i>
+                <span>查看排行榜</span>
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // API配置
+        const API_BASE_URL = 'http://localhost:3000/api';
+        
+        // 句子库 - 用于打字练习的句子集合
+        const sentenceLibrary = {
+            easy: [
+                '这是一个简单的句子。',
+                '今天天气真好。',
+                '我喜欢打字练习。',
+                '学习编程很有趣。',
+                '保持耐心就能成功。',
+                '每天进步一点点。',
+                '努力总会有回报。',
+                '坚持就是胜利。',
+                '知识改变命运。',
+                '时间就是金钱。'
+            ],
+            medium: [
+                '打字练习需要不断坚持才能提高速度。',
+                '学习新技能时保持积极的心态很重要。',
+                '编程不仅仅是写代码更是解决问题的过程。',
+                '每天阅读和学习能够拓展我们的视野。',
+                '成功来自于无数次的失败和重新尝试。',
+                '团队合作能够创造出超越个人的成就。',
+                '技术的发展速度令人惊叹但也充满机遇。',
+                '保持好奇心是持续学习的动力源泉。',
+                '良好的习惯培养需要时间和自律精神。',
+                '面对挑战时保持冷静思考是关键能力。'
+            ],
+            hard: [
+                '在数字化时代掌握高效的打字技能已经成为一项基本要求无论是工作学习还是日常生活都能带来极大便利。',
+                '编程作为一种创造性的表达方式不仅能够实现各种功能还能够培养逻辑思维和问题解决能力对个人成长大有裨益。',
+                '持续学习和自我提升在当今快速变化的世界中显得尤为重要只有不断更新知识结构才能保持竞争力。',
+                '面对复杂问题时分解任务逐步解决往往比试图一步到位更有效这种方法能够降低难度提高成功率。',
+                '团队协作中有效的沟通和明确的分工是项目成功的关键要素每个人都发挥自己的优势共同完成目标。',
+                '技术创新正在深刻改变我们的生活方式从工作效率到社交模式再到娱乐体验几乎无处不在的影响着我们。',
+                '保持健康的生活习惯包括合理饮食充足睡眠和适量运动对于保持良好的工作状态和创造力至关重要。',
+                '面对失败时积极的心态和从经验中学习的能力能够帮助我们更快地恢复并取得更大的进步。',
+                '设定明确的目标并制定可行的计划是实现个人和职业发展的有效途径每一步的完成都在接近最终目标。',
+                '在信息爆炸的时代学会筛选和处理信息的能力变得越来越重要高质量的信息输入决定了思考的深度和广度。'
+            ],
+            expert: [
+                '人工智能技术的快速发展正在多个领域引发革命性变化从自然语言处理到计算机视觉从自动驾驶到医疗诊断这些进步不仅改变了技术应用的边界也深刻影响着社会结构和经济模式未来我们需要思考如何平衡技术创新与人文关怀如何确保人工智能的发展符合人类的长远利益。',
+                '复杂系统的设计和优化需要综合考虑多个因素包括性能可靠性安全性可扩展性和用户体验这要求工程师具备跨领域的知识和系统性思维能够在各种约束条件下找到最优解决方案同时还要保持对新技术和方法论的敏感性不断更新自己的技能库。',
+                '全球化背景下的团队协作带来了机遇也带来了挑战不同文化背景和工作习惯的碰撞可能导致误解但也能够激发创新通过建立清晰的沟通机制和共同的价值观团队可以充分利用多元文化的优势创造出更加包容和高效的工作环境实现1+1>2的效果。',
+                '终身学习已经成为现代社会的必然选择知识更新的速度越来越快专业领域的边界也在不断模糊只有保持开放的心态和持续学习的能力才能适应这种变化这不仅意味着学习新技术和知识更意味着培养批判性思维和解决问题的能力这些是应对未来不确定性的关键素质。',
+                '可持续发展理念正在重塑我们的经济和社会模式从绿色能源到循环经济从社会责任投资到企业可持续发展报告越来越多的组织认识到经济增长必须与环境保护和社会进步相协调这种转变不仅是对环境挑战的回应也是创造长期价值和竞争优势的重要途径。'
+            ]
+        };
+        
+        // 游戏状态
+        const currentGameState = {
+            isPlaying: false,
+            isPaused: false,
+            startTime: 0,
+            pausedTime: 0,
+            elapsedTime: 0,
+            totalDuration: 60, // 默认60秒
+            currentSentenceIndex: 0,
+            sentence: '',
+            typedText: '',
+            correctChars: 0,
+            totalChars: 0,
+            mistakes: 0,
+            difficulty: 'medium',
+            stats: {
+                wpm: 0,
+                accuracy: 0,
+                score: 0
+            },
+            timeTaken: 0
+        };
+        
+        // 当前用户
+        let currentUser = null;
+        
+        // DOM元素引用
+        const dom = {
+            // 导航元素
+            loginButton: document.getElementById('login-button'),
+            mobileLoginButton: document.getElementById('mobile-login-button'),
+            userSection: document.getElementById('user-section'),
+            mobileUserSection: document.getElementById('mobile-user-section'),
+            menuToggle: document.getElementById('menu-toggle'),
+            mobileMenu: document.getElementById('mobile-menu'),
+            mobileMenuClose: document.getElementById('mobile-menu-close'),
+            navLinks: document.querySelectorAll('.nav-links a, .mobile-nav-links a'),
+            pageContents: document.querySelectorAll('.page-content'),
+            
+            // 游戏元素
+            startGameButton: document.getElementById('start-game-button'),
+            pauseGameButton: document.getElementById('pause-game-button'),
+            typingInput: document.getElementById('typing-input'),
+            sentenceDisplay: document.getElementById('sentence-display'),
+            timerDisplay: document.getElementById('timer-display'),
+            wpmDisplay: document.getElementById('wpm-display'),
+            accuracyDisplay: document.getElementById('accuracy-display'),
+            scoreDisplay: document.getElementById('score-display'),
+            progressBar: document.getElementById('progress-bar'),
+            difficultySelect: document.getElementById('difficulty-select'),
+            gameDurationSetting: document.getElementById('game-duration-setting'),
+            
+            // 模态框元素
+            authModal: document.getElementById('auth-modal'),
+            closeAuthModal: document.getElementById('close-auth-modal'),
+            authMessage: document.getElementById('auth-message'),
+            authTabs: document.querySelectorAll('.auth-tab'),
+            authForms: document.querySelectorAll('.auth-form'),
+            loginForm: document.getElementById('login-form'),
+            registerForm: document.getElementById('register-form'),
+            switchToRegister: document.getElementById('switch-to-register'),
+            switchToLogin: document.getElementById('switch-to-login'),
+            gameOverModal: document.getElementById('game-over-modal'),
+            closeGameOverModal: document.getElementById('close-game-over-modal'),
+            finalWpm: document.getElementById('final-wpm'),
+            finalAccuracy: document.getElementById('final-accuracy'),
+            finalScore: document.getElementById('final-score'),
+            playAgainButton: document.getElementById('play-again-button'),
+            shareResultsButton: document.getElementById('share-results-button'),
+            viewLeaderboardButton: document.getElementById('view-leaderboard-button'),
+            
+            // 页面元素
+            gamePage: document.getElementById('game-page'),
+            practicePage: document.getElementById('practice-page'),
+            achievementsPage: document.getElementById('achievements-page'),
+            leaderboardPage: document.getElementById('leaderboard-page'),
+            settingsPage: document.getElementById('settings-page')
+        };
+        
+        // 初始化应用
+        async function initializeApp() {
+            // 从本地存储加载用户信息
+            const savedUser = localStorage.getItem('currentUser');
+            const authToken = localStorage.getItem('authToken');
+            
+            if (savedUser && authToken) {
+                try {
+                    // 验证用户会话是否有效
+                    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+                        headers: {
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const userData = await response.json();
+                        currentUser = userData;
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    } else {
+                        // 会话无效，清除本地存储
+                        localStorage.removeItem('currentUser');
+                        localStorage.removeItem('authToken');
+                        currentUser = null;
+                    }
+                } catch (error) {
+                    console.error('验证用户会话失败:', error);
+                    // API失败时，仍然使用本地保存的用户信息
+                    currentUser = JSON.parse(savedUser);
+                }
+                
+                if (currentUser) {
+                    updateUIForLoggedInUser();
+                } else {
+                    updateUIForLoggedOutUser();
+                }
+            } else {
+                updateUIForLoggedOutUser();
+            }
+            
+            // 加载游戏设置
+            if (currentUser && currentUser.settings) {
+                const duration = currentUser.settings.gameDuration || 60;
+                document.getElementById('difficulty-select').value = 'medium';
+                document.getElementById('game-duration-setting').value = duration;
+            }
+            
+            // 设置初始页面
+            loadGamePage();
+            
+            // 绑定各种事件监听器
+            setupEventListeners();
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 导航事件监听器
+            dom.loginButton.addEventListener('click', showAuthModal);
+            dom.mobileLoginButton.addEventListener('click', showAuthModal);
+            
+            // 移动端菜单事件监听器
+            dom.menuToggle.addEventListener('click', () => {
+                dom.mobileMenu.classList.add('active');
+            });
+            
+            dom.mobileMenuClose.addEventListener('click', () => {
+                dom.mobileMenu.classList.remove('active');
+            });
+            
+            // 页面切换事件监听器
+            dom.navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = link.getAttribute('data-page');
+                    showPage(pageId);
+                    dom.mobileMenu.classList.remove('active');
+                });
+            });
+            
+            // 模态框事件监听器
+            dom.closeAuthModal.addEventListener('click', hideAuthModal);
+            dom.authTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const formId = tab.getAttribute('data-form');
+                    showAuthForm(formId);
+                });
+            });
+            
+            dom.switchToRegister.addEventListener('click', (e) => {
+                e.preventDefault();
+                showAuthForm('register');
+            });
+            
+            dom.switchToLogin.addEventListener('click', (e) => {
+                e.preventDefault();
+                showAuthForm('login');
+            });
+            
+            // 认证表单事件监听器
+            dom.loginForm.addEventListener('submit', handleLogin);
+            dom.registerForm.addEventListener('submit', handleRegister);
+            
+            // 游戏控制事件监听器
+            dom.startGameButton.addEventListener('click', startGame);
+            dom.pauseGameButton.addEventListener('click', togglePause);
+            dom.typingInput.addEventListener('input', handleTyping);
+            
+            // 游戏结束模态框事件监听器
+            dom.closeGameOverModal.addEventListener('click', hideGameOverModal);
+            dom.playAgainButton.addEventListener('click', () => {
+                hideGameOverModal();
+                startGame();
+            });
+            
+            dom.shareResultsButton.addEventListener('click', shareResults);
+            dom.viewLeaderboardButton.addEventListener('click', () => {
+                hideGameOverModal();
+                showPage('leaderboard');
+            });
+            
+            // 键盘快捷键
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Escape') {
+                    hideAuthModal();
+                    hideGameOverModal();
+                    dom.mobileMenu.classList.remove('active');
+                }
+                
+                if (e.code === 'Space' && e.ctrlKey) {
+                    e.preventDefault();
+                    if (currentGameState.isPlaying) {
+                        togglePause();
+                    } else {
+                        startGame();
+                    }
+                }
+            });
+            
+            // 点击外部关闭模态框
+            dom.authModal.addEventListener('click', (e) => {
+                if (e.target === dom.authModal) {
+                    hideAuthModal();
+                }
+            });
+            
+            dom.gameOverModal.addEventListener('click', (e) => {
+                if (e.target === dom.gameOverModal) {
+                    hideGameOverModal();
+                }
+            });
+        }
+        
+        // 显示认证模态框
+        function showAuthModal() {
+            dom.authModal.classList.add('active');
+            // 自动聚焦到第一个输入框
+            const firstInput = dom.authModal.querySelector('input');
+            if (firstInput) {
+                firstInput.focus();
+            }
+        }
+        
+        // 隐藏认证模态框
+        function hideAuthModal() {
+            dom.authModal.classList.remove('active');
+            // 清除认证消息
+            dom.authMessage.className = 'auth-message';
+            dom.authMessage.textContent = '';
+        }
+        
+        // 显示认证表单
+        function showAuthForm(formId) {
+            dom.authTabs.forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('data-form') === formId);
+            });
+            
+            dom.authForms.forEach(form => {
+                form.classList.toggle('active', form.id === `${formId}-form`);
+            });
+            
+            // 清除认证消息
+            dom.authMessage.className = 'auth-message';
+            dom.authMessage.textContent = '';
+            
+            // 自动聚焦到第一个输入框
+            const firstInput = document.getElementById(`${formId}-form`).querySelector('input');
+            if (firstInput) {
+                firstInput.focus();
+            }
+        }
+        
+        // 显示认证消息
+        function showAuthMessage(message, type) {
+            dom.authMessage.textContent = message;
+            dom.authMessage.className = `auth-message ${type}`;
+        }
+        
+        // 处理登录
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                // 尝试从后端API登录
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.user;
+                    // 保存token和用户信息
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    showAuthMessage('登录成功！', 'success');
+                    
+                    setTimeout(() => {
+                        hideAuthModal();
+                        updateUIForLoggedInUser();
+                        document.getElementById('login-form').reset();
+                    }, 1500);
+                } else {
+                    showAuthMessage('用户名或密码错误', 'error');
+                }
+            } catch (error) {
+                console.error('登录失败:', error);
+                // 如果API失败，尝试模拟登录（仅用于演示）
+                console.log('使用模拟登录');
+                currentUser = {
+                    id: '1',
+                    username: username,
+                    email: `${username}@example.com`,
+                    stats: {
+                        gamesPlayed: 0,
+                        bestWPM: 0,
+                        bestAccuracy: 0,
+                        points: 0
+                    },
+                    settings: {
+                        soundEnabled: true,
+                        soundVolume: 0.5,
+                        highlightEnabled: true,
+                        gameDuration: 60
+                    },
+                    unlockedAchievements: []
+                };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showAuthMessage('登录成功！', 'success');
+                
+                setTimeout(() => {
+                    hideAuthModal();
+                    updateUIForLoggedInUser();
+                    document.getElementById('login-form').reset();
+                }, 1500);
+            }
+        }
+        
+        // 处理注册
+        async function handleRegister(event) {
+            event.preventDefault();
+            const username = document.getElementById('register-username').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            
+            if (password !== confirmPassword) {
+                showAuthMessage('两次输入的密码不一致', 'error');
+                return;
+            }
+            
+            try {
+                // 尝试从后端API注册
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.user;
+                    // 保存token和用户信息
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    showAuthMessage('注册成功！', 'success');
+                    
+                    setTimeout(() => {
+                        hideAuthModal();
+                        updateUIForLoggedInUser();
+                        document.getElementById('register-form').reset();
+                    }, 1500);
+                } else {
+                    const errorData = await response.json();
+                    showAuthMessage(errorData.message || '注册失败', 'error');
+                }
+            } catch (error) {
+                console.error('注册失败:', error);
+                // 如果API失败，尝试模拟注册（仅用于演示）
+                console.log('使用模拟注册');
+                currentUser = {
+                    id: '2',
+                    username: username,
+                    email: email,
+                    stats: {
+                        gamesPlayed: 0,
+                        bestWPM: 0,
+                        bestAccuracy: 0,
+                        points: 0
+                    },
+                    settings: {
+                        soundEnabled: true,
+                        soundVolume: 0.5,
+                        highlightEnabled: true,
+                        gameDuration: 60
+                    },
+                    unlockedAchievements: []
+                };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showAuthMessage('注册成功！', 'success');
+                
+                setTimeout(() => {
+                    hideAuthModal();
+                    updateUIForLoggedInUser();
+                    document.getElementById('register-form').reset();
+                }, 1500);
+            }
+        }
+        
+        // 退出登录
+        function logout() {
+            // 清除本地存储
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('authToken');
+            currentUser = null;
+            
+            // 更新UI
+            updateUIForLoggedOutUser();
+            
+            // 如果当前在需要登录的页面，切换到游戏页面
+            const currentPage = document.querySelector('.page-content.active').id;
+            if (currentPage === 'achievements-page' || currentPage === 'settings-page') {
+                showPage('game');
+            } else if (currentPage === 'leaderboard-page') {
+                // 重新加载排行榜以显示未登录状态
+                loadLeaderboardPage();
+            }
+        }
+        
+        // 更新登录用户UI
+        function updateUIForLoggedInUser() {
+            // 更新桌面导航
+            dom.userSection.innerHTML = `
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <span>${currentUser.username}</span>
+                </div>
+                <button class="logout-btn">退出</button>
+            `;
+            
+            // 更新移动端导航
+            dom.mobileUserSection.innerHTML = `
+                <div class="user-info" style="padding: 1rem 0;">
+                    <div class="user-avatar">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <span>${currentUser.username}</span>
+                </div>
+                <button class="logout-btn" style="width: 100%;">退出</button>
+            `;
+            
+            // 添加退出按钮事件监听器
+            document.querySelector('.logout-btn').addEventListener('click', logout);
+            const mobileLogoutBtn = dom.mobileUserSection.querySelector('.logout-btn');
+            if (mobileLogoutBtn) {
+                mobileLogoutBtn.addEventListener('click', () => {
+                    logout();
+                    dom.mobileMenu.classList.remove('active');
+                });
+            }
+        }
+        
+        // 更新未登录用户UI
+        function updateUIForLoggedOutUser() {
+            // 更新桌面导航
+            dom.userSection.innerHTML = `
+                <button class="login-btn" id="login-button">登录/注册</button>
+            `;
+            
+            // 更新移动端导航
+            dom.mobileUserSection.innerHTML = `
+                <button class="login-btn" id="mobile-login-button">登录/注册</button>
+            `;
+            
+            // 添加登录按钮事件监听器
+            document.getElementById('login-button').addEventListener('click', showAuthModal);
+            document.getElementById('mobile-login-button').addEventListener('click', showAuthModal);
+        }
+        
+        // 显示指定页面
+        function showPage(pageId) {
+            // 隐藏所有页面
+            dom.pageContents.forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // 激活指定页面
+            const targetPage = document.getElementById(`${pageId}-page`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                
+                // 加载页面内容
+                switch (pageId) {
+                    case 'game':
+                        // 游戏页面已经在HTML中定义
+                        break;
+                    case 'practice':
+                        // 练习页面已经在HTML中定义
+                        break;
+                    case 'achievements':
+                        loadAchievementsPage();
+                        break;
+                    case 'leaderboard':
+                        loadLeaderboardPage();
+                        break;
+                    case 'settings':
+                        loadSettingsPage();
+                        break;
+                }
+            }
+        }
+        
+        // 从API获取随机句子
+        async function getSentenceFromAPI(difficulty) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/sentences/random?difficulty=${difficulty}`, {
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    return data.sentence;
+                }
+            } catch (error) {
+                console.error('获取句子失败:', error);
+            }
+            // 如果API调用失败，使用本地句子库作为备用
+            console.log('使用本地句子库');
+            return null;
+        }
+        
+        // 选择随机句子
+        async function selectRandomSentence() {
+            // 尝试从API获取句子
+            const apiSentence = await getSentenceFromAPI(currentGameState.difficulty);
+            
+            if (apiSentence) {
+                return apiSentence;
+            }
+            
+            // 如果API获取失败，使用本地句子库
+            const sentences = sentenceLibrary[currentGameState.difficulty];
+            const randomIndex = Math.floor(Math.random() * sentences.length);
+            return sentences[randomIndex];
+        }
+        
+        // 开始游戏
+        async function startGame() {
+            // 更新游戏状态
+            currentGameState.isPlaying = true;
+            currentGameState.isPaused = false;
+            currentGameState.startTime = Date.now();
+            currentGameState.elapsedTime = 0;
+            currentGameState.correctChars = 0;
+            currentGameState.totalChars = 0;
+            currentGameState.mistakes = 0;
+            currentGameState.difficulty = dom.difficultySelect.value;
+            currentGameState.totalDuration = parseInt(dom.gameDurationSetting.value);
+            currentGameState.typedText = '';
+            currentGameState.stats = {
+                wpm: 0,
+                accuracy: 0,
+                score: 0
+            };
+            
+            // 更新UI
+            dom.startGameButton.disabled = true;
+            dom.pauseGameButton.disabled = false;
+            dom.typingInput.disabled = false;
+            dom.typingInput.focus();
+            dom.progressBar.style.width = '0%';
+            
+            // 加载第一个句子
+            currentGameState.sentence = await selectRandomSentence();
+            updateSentenceDisplay();
+            
+            // 开始计时器
+            startTimer();
+        }
+        
+        // 开始计时器
+        function startTimer() {
+            const startTime = Date.now() - currentGameState.elapsedTime;
+            
+            function updateTimer() {
+                if (!currentGameState.isPlaying || currentGameState.isPaused) {
+                    return;
+                }
+                
+                currentGameState.elapsedTime = Date.now() - startTime;
+                currentGameState.timeTaken = currentGameState.elapsedTime;
+                
+                // 更新时间显示
+                const minutes = Math.floor(currentGameState.elapsedTime / 60000);
+                const seconds = Math.floor((currentGameState.elapsedTime % 60000) / 1000);
+                dom.timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // 更新进度条
+                const progress = (currentGameState.elapsedTime / (currentGameState.totalDuration * 1000)) * 100;
+                dom.progressBar.style.width = `${Math.min(progress, 100)}%`;
+                
+                // 更新游戏统计
+                calculateStats();
+                
+                // 检查游戏是否结束
+                if (currentGameState.elapsedTime >= currentGameState.totalDuration * 1000) {
+                    endGame();
+                    return;
+                }
+                
+                // 继续计时
+                requestAnimationFrame(updateTimer);
+            }
+            
+            // 开始计时循环
+            requestAnimationFrame(updateTimer);
+        }
+        
+        // 处理打字输入
+        function handleTyping(e) {
+            if (!currentGameState.isPlaying || currentGameState.isPaused) {
+                return;
+            }
+            
+            const input = dom.typingInput.value;
+            currentGameState.typedText = input;
+            
+            // 检查是否输入正确
+            let correctCount = 0;
+            for (let i = 0; i < input.length; i++) {
+                if (i < currentGameState.sentence.length && input[i] === currentGameState.sentence[i]) {
+                    correctCount++;
+                }
+            }
+            
+            // 更新统计数据
+            currentGameState.totalChars = input.length;
+            currentGameState.correctChars = correctCount;
+            
+            if (input.length > currentGameState.sentence.length) {
+                // 输入过多字符，增加错误计数
+                currentGameState.mistakes += input.length - currentGameState.sentence.length;
+            }
+            
+            // 检查是否完成句子
+            if (input === currentGameState.sentence) {
+                completeSentence();
+            }
+            
+            // 更新UI
+            updateSentenceDisplay();
+            calculateStats();
+        }
+        
+        // 计算游戏统计
+        function calculateStats() {
+            const { correctChars, totalChars, elapsedTime, difficulty } = currentGameState;
+            
+            // 计算WPM (words per minute)
+            // 假设平均一个单词由5个字符组成
+            const wordsTyped = correctChars / 5;
+            const minutes = elapsedTime / 60000;
+            const wpm = minutes > 0 ? Math.round(wordsTyped / minutes) : 0;
+            
+            // 计算准确率
+            const accuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 0;
+            
+            // 计算得分
+            // 基础得分 = 正确字符数
+            let baseScore = correctChars;
+            
+            // 难度加成
+            const difficultyMultiplier = {
+                'easy': 1,
+                'medium': 1.5,
+                'hard': 2,
+                'expert': 3
+            }[difficulty] || 1;
+            
+            // 速度加成
+            const speedBonus = wpm * 2;
+            
+            // 准确率加成
+            const accuracyBonus = accuracy * 5;
+            
+            // 最终得分
+            const score = Math.round(baseScore * difficultyMultiplier + speedBonus + accuracyBonus);
+            
+            // 更新统计数据
+            currentGameState.stats = {
+                wpm,
+                accuracy,
+                score
+            };
+            
+            // 更新UI
+            dom.wpmDisplay.textContent = wpm;
+            dom.accuracyDisplay.textContent = `${accuracy}%`;
+            dom.scoreDisplay.textContent = score;
+        }
+        
+        // 更新句子显示
+        function updateSentenceDisplay() {
+            dom.sentenceDisplay.innerHTML = '';
+            
+            const { sentence, typedText } = currentGameState;
+            
+            // 显示句子字符
+            for (let i = 0; i < sentence.length; i++) {
+                const char = document.createElement('span');
+                char.className = 'sentence-char';
+                char.textContent = sentence[i];
+                
+                // 根据输入状态设置样式
+                if (i < typedText.length) {
+                    if (typedText[i] === sentence[i]) {
+                        char.className = 'sentence-char char-correct';
+                    } else {
+                        char.className = 'sentence-char char-incorrect';
+                    }
+                } else {
+                    char.className = 'sentence-char char-pending';
+                }
+                
+                // 高亮当前输入位置
+                if (i === typedText.length) {
+                    char.className += ' typing-active';
+                }
+                
+                dom.sentenceDisplay.appendChild(char);
+            }
+            
+            // 显示多余的错误输入
+            for (let i = sentence.length; i < typedText.length; i++) {
+                const char = document.createElement('span');
+                char.className = 'sentence-char char-incorrect';
+                char.textContent = typedText[i];
+                dom.sentenceDisplay.appendChild(char);
+            }
+        }
+        
+        // 完成当前句子
+        async function completeSentence() {
+            // 清空输入框
+            dom.typingInput.value = '';
+            currentGameState.typedText = '';
+            
+            // 加载新句子
+            currentGameState.sentence = await selectRandomSentence();
+            updateSentenceDisplay();
+            
+            // 聚焦输入框
+            dom.typingInput.focus();
+        }
+        
+        // 暂停/继续游戏
+        function togglePause() {
+            if (!currentGameState.isPlaying) {
+                return;
+            }
+            
+            currentGameState.isPaused = !currentGameState.isPaused;
+            
+            if (!currentGameState.isPaused) {
+                // 继续游戏
+                dom.pauseGameButton.innerHTML = '<i class="fa fa-pause"></i><span>暂停</span>';
+                dom.typingInput.disabled = false;
+                dom.typingInput.focus();
+                startTimer();
+            } else {
+                // 暂停游戏
+                dom.pauseGameButton.innerHTML = '<i class="fa fa-play"></i><span>继续</span>';
+                dom.typingInput.disabled = true;
+            }
+        }
+        
+        // 结束游戏
+        function endGame() {
+            // 更新游戏状态
+            currentGameState.isPlaying = false;
+            currentGameState.isPaused = false;
+            
+            // 更新UI
+            dom.startGameButton.disabled = false;
+            dom.pauseGameButton.disabled = true;
+            dom.pauseGameButton.innerHTML = '<i class="fa fa-pause"></i><span>暂停</span>';
+            dom.typingInput.disabled = true;
+            dom.progressBar.style.width = '100%';
+            
+            // 保存游戏结果
+            saveGameResults();
+            
+            // 显示游戏结束模态框
+            showGameOverModal();
+        }
+        
+        // 保存游戏结果
+        async function saveGameResults() {
+            const { stats, difficulty, timeTaken } = currentGameState;
+            
+            // 生成游戏结果数据
+            const gameResult = {
+                userId: currentUser ? currentUser.id : null,
+                username: currentUser ? currentUser.username : '游客',
+                wpm: stats.wpm,
+                accuracy: stats.accuracy,
+                score: stats.score,
+                difficulty: difficulty,
+                timeTaken: timeTaken,
+                timestamp: new Date().toISOString()
+            };
+            
+            console.log('游戏结果:', gameResult);
+            
+            // 如果用户已登录，尝试保存到后端API
+            if (currentUser) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/game-results`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+                        },
+                        body: JSON.stringify(gameResult)
+                    });
+                    
+                    if (response.ok) {
+                        console.log('游戏结果已保存到服务器');
+                        // 更新用户统计数据
+                        if (currentUser.stats) {
+                            currentUser.stats.gamesPlayed = (currentUser.stats.gamesPlayed || 0) + 1;
+                            currentUser.stats.bestWPM = Math.max(currentUser.stats.bestWPM || 0, stats.wpm);
+                            currentUser.stats.bestAccuracy = Math.max(currentUser.stats.bestAccuracy || 0, stats.accuracy);
+                            currentUser.stats.points = (currentUser.stats.points || 0) + stats.score;
+                        }
+                        
+                        // 保存更新后的用户信息
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        
+                        // 检查是否解锁新成就
+                        checkAchievements();
+                    }
+                } catch (error) {
+                    console.error('保存游戏结果失败:', error);
+                }
+            }
+        }
+        
+        // 检查是否解锁新成就
+        function checkAchievements() {
+            const { stats } = currentUser;
+            const achievements = [];
+            
+            // 示例成就检查逻辑
+            if (stats.gamesPlayed >= 1) {
+                achievements.push({ id: 'first_game', name: '初次尝试', points: 10 });
+            }
+            
+            if (stats.gamesPlayed >= 10) {
+                achievements.push({ id: 'typing_beginner', name: '打字新手', points: 50 });
+            }
+            
+            if (stats.gamesPlayed >= 50) {
+                achievements.push({ id: 'typing_enthusiast', name: '打字爱好者', points: 100 });
+            }
+            
+            if (stats.wpm >= 30) {
+                achievements.push({ id: 'speed_demon_30', name: '速度恶魔30', points: 50 });
+            }
+            
+            if (stats.wpm >= 60) {
+                achievements.push({ id: 'speed_demon_60', name: '速度恶魔60', points: 100 });
+            }
+            
+            if (stats.wpm >= 100) {
+                achievements.push({ id: 'speed_demon_100', name: '速度恶魔100', points: 200 });
+            }
+            
+            if (stats.accuracy >= 90) {
+                achievements.push({ id: 'accuracy_master', name: '精准大师', points: 50 });
+            }
+            
+            if (stats.accuracy >= 95) {
+                achievements.push({ id: 'accuracy_god', name: '精准之神', points: 100 });
+            }
+            
+            // 检查哪些成就是新解锁的
+            if (!currentUser.unlockedAchievements) {
+                currentUser.unlockedAchievements = [];
+            }
+            
+            const newAchievements = achievements.filter(achievement => 
+                !currentUser.unlockedAchievements.some(ua => ua.id === achievement.id)
+            );
+            
+            if (newAchievements.length > 0) {
+                // 添加新解锁的成就
+                currentUser.unlockedAchievements = [...currentUser.unlockedAchievements, ...newAchievements];
+                
+                // 保存更新后的用户信息
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // 显示成就解锁通知（实际项目中可以实现更复杂的通知系统）
+                console.log('解锁新成就:', newAchievements);
+            }
+        }
+        
+        // 分享游戏结果
+        function shareResults() {
+            const { stats, difficulty } = currentGameState;
+            
+            const shareText = `我在打字大师游戏中取得了${stats.score}分！\n打字速度: ${stats.wpm} WPM\n准确率: ${stats.accuracy}%\n难度: ${difficulty === 'easy' ? '简单' : difficulty === 'medium' ? '中等' : difficulty === 'hard' ? '困难' : '专家'}\n来挑战我吧！`;
+            
+            // 尝试使用Web Share API
+            if (navigator.share) {
+                navigator.share({
+                    title: '我的打字大师成绩',
+                    text: shareText,
+                    url: window.location.href
+                }).catch(error => {
+                    console.error('分享失败:', error);
+                    copyToClipboard(shareText);
+                });
+            } else {
+                // 不支持Web Share API，复制到剪贴板
+                copyToClipboard(shareText);
+            }
+        }
+        
+        // 复制文本到剪贴板
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('成绩已复制到剪贴板！');
+            }).catch(error => {
+                console.error('复制失败:', error);
+                alert('复制失败，请手动复制成绩。');
+            });
+        }
+        
+        // 显示游戏结束模态框
+        function showGameOverModal() {
+            dom.finalWpm.textContent = currentGameState.stats.wpm;
+            dom.finalAccuracy.textContent = `${currentGameState.stats.accuracy}%`;
+            dom.finalScore.textContent = currentGameState.stats.score;
+            
+            dom.gameOverModal.classList.add('active');
+        }
+        
+        // 隐藏游戏结束模态框
+        function hideGameOverModal() {
+            dom.gameOverModal.classList.remove('active');
+        }
+        
+        // 重置游戏状态
+        function resetGameState() {
+            currentGameState.isPlaying = false;
+            currentGameState.isPaused = false;
+            currentGameState.elapsedTime = 0;
+            currentGameState.typedText = '';
+            
+            // 重置UI
+            dom.typingInput.value = '';
+            dom.timerDisplay.textContent = '00:00';
+            dom.wpmDisplay.textContent = '0';
+            dom.accuracyDisplay.textContent = '0%';
+            dom.scoreDisplay.textContent = '0';
+            dom.progressBar.style.width = '0%';
+            dom.startGameButton.disabled = false;
+            dom.pauseGameButton.disabled = true;
+            dom.pauseGameButton.innerHTML = '<i class="fa fa-pause"></i><span>暂停</span>';
+            dom.typingInput.disabled = true;
+        }
+        
+        // 加载游戏页面
+        function loadGamePage() {
+            resetGameState();
+        }
+        
+        // 加载练习页面
+        function loadPracticePage() {
+            // 练习页面已经在HTML中定义
+            // 这里可以添加额外的初始化逻辑
+        }
+        
+        // 加载成就页面
+        async function loadAchievementsPage() {
+            const achievementsContainer = dom.achievementsPage;
+            
+            // 检查用户是否登录
+            if (!currentUser) {
+                achievementsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fa fa-lock"></i>
+                        </div>
+                        <h3 class="empty-state-title">需要登录</h3>
+                        <p class="empty-state-description">请登录后查看您的成就</p>
+                        <button class="login-btn" id="achievements-login-button">登录/注册</button>
+                    </div>
+                `;
+                
+                document.getElementById('achievements-login-button').addEventListener('click', showAuthModal);
+                return;
+            }
+            
+            // 尝试从API获取成就
+            let achievements = [];
+            try {
+                const response = await fetch(`${API_BASE_URL}/achievements`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    achievements = await response.json();
+                }
+            } catch (error) {
+                console.error('获取成就失败:', error);
+            }
+            
+            // 如果API调用失败，使用模拟数据
+            if (achievements.length === 0) {
+                achievements = [
+                    { id: 'first_game', name: '初次尝试', description: '完成第一场游戏', points: 10, icon: 'fa-star' },
+                    { id: 'typing_beginner', name: '打字新手', description: '完成10场游戏', points: 50, icon: 'fa-trophy' },
+                    { id: 'typing_enthusiast', name: '打字爱好者', description: '完成50场游戏', points: 100, icon: 'fa-trophy' },
+                    { id: 'speed_demon_30', name: '速度恶魔30', description: '达到30 WPM', points: 50, icon: 'fa-bolt' },
+                    { id: 'speed_demon_60', name: '速度恶魔60', description: '达到60 WPM', points: 100, icon: 'fa-bolt' },
+                    { id: 'speed_demon_100', name: '速度恶魔100', description: '达到100 WPM', points: 200, icon: 'fa-bolt' },
+                    { id: 'accuracy_master', name: '精准大师', description: '达到90%准确率', points: 50, icon: 'fa-bullseye' },
+                    { id: 'accuracy_god', name: '精准之神', description: '达到95%准确率', points: 100, icon: 'fa-bullseye' }
+                ];
+            }
+            
+            // 渲染成就列表
+            achievementsContainer.innerHTML = `
+                <h2 style="text-align: center; color: white; margin-bottom: 2rem;">我的成就</h2>
+                <div class="achievement-grid">
+                    ${achievements.map(achievement => {
+                        const isUnlocked = currentUser.unlockedAchievements && currentUser.unlockedAchievements.some(ua => ua.id === achievement.id);
+                        return `
+                            <div class="achievement-card ${isUnlocked ? 'achievement-unlocked' : 'achievement-locked'}">
+                                <div class="achievement-header">
+                                    <div class="achievement-icon">
+                                        <i class="fa ${achievement.icon}" style="color: ${isUnlocked ? '#f59e0b' : '#9ca3af'}"></i>
+                                    </div>
+                                    <div class="achievement-info">
+                                        <div class="achievement-name">${achievement.name}</div>
+                                        <div class="achievement-description">${achievement.description}</div>
+                                    </div>
+                                </div>
+                                <div class="achievement-footer">
+                                    <span class="achievement-points">+${achievement.points} 积分</span>
+                                    <span class="achievement-status" style="background: ${isUnlocked ? 'rgba(16, 185, 129, 0.1); color: var(--success-color);' : 'rgba(156, 163, 175, 0.1); color: var(--secondary-color);'}">
+                                        ${isUnlocked ? '已解锁' : '未解锁'}
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem; color: white;">
+                    <h3>总积分: ${currentUser.stats ? currentUser.stats.points || 0 : 0}</h3>
+                    <p style="margin-top: 0.5rem; opacity: 0.8;">继续游戏解锁更多成就！</p>
+                </div>
+            `;
+        }
+        
+        // 加载排行榜页面
+        async function loadLeaderboardPage() {
+            const leaderboardContainer = dom.leaderboardPage;
+            
+            // 显示加载状态
+            leaderboardContainer.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                </div>
+            `;
+            
+            // 尝试从API获取排行榜数据
+            let leaderboardData = [];
+            try {
+                const response = await fetch(`${API_BASE_URL}/leaderboard`, {
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    leaderboardData = await response.json();
+                }
+            } catch (error) {
+                console.error('获取排行榜失败:', error);
+            }
+            
+            // 如果API调用失败，使用模拟数据
+            if (leaderboardData.length === 0) {
+                leaderboardData = [
+                    { id: '1', username: '打字大师', score: 5000, wpm: 120, accuracy: 98 },
+                    { id: '2', username: '键盘侠', score: 4500, wpm: 110, accuracy: 96 },
+                    { id: '3', username: '速度与激情', score: 4000, wpm: 100, accuracy: 95 },
+                    { id: '4', username: '打字高手', score: 3500, wpm: 90, accuracy: 94 },
+                    { id: '5', username: '指尖飞舞', score: 3000, wpm: 85, accuracy: 93 },
+                    { id: '6', username: '练习者', score: 2500, wpm: 75, accuracy: 92 },
+                    { id: '7', username: '新手入门', score: 2000, wpm: 65, accuracy: 90 },
+                    { id: '8', username: '努力中', score: 1500, wpm: 55, accuracy: 88 },
+                    { id: '9', username: '初学者', score: 1000, wpm: 45, accuracy: 85 },
+                    { id: '10', username: '新手', score: 500, wpm: 35, accuracy: 80 }
+                ];
+            }
+            
+            // 找出当前用户的排名
+            let currentUserRank = null;
+            if (currentUser) {
+                // 检查用户是否在排行榜中
+                currentUserRank = leaderboardData.findIndex(item => item.id === currentUser.id);
+                
+                // 如果不在排行榜中，但有成绩，添加到列表末尾
+                if (currentUserRank === -1 && currentUser.stats && currentUser.stats.score > 0) {
+                    leaderboardData.push({
+                        id: currentUser.id,
+                        username: currentUser.username,
+                        score: currentUser.stats.score,
+                        wpm: currentUser.stats.bestWPM || 0,
+                        accuracy: currentUser.stats.bestAccuracy || 0
+                    });
+                    
+                    // 重新排序
+                    leaderboardData.sort((a, b) => b.score - a.score);
+                    
+                    // 重新获取用户排名
+                    currentUserRank = leaderboardData.findIndex(item => item.id === currentUser.id);
+                }
+            }
+            
+            // 限制显示前10名和当前用户
+            let displayData = [];
+            if (currentUser && currentUserRank !== -1 && currentUserRank > 9) {
+                // 显示前9名 + 当前用户
+                displayData = [...leaderboardData.slice(0, 9), leaderboardData[currentUserRank]];
+            } else {
+                // 只显示前10名
+                displayData = leaderboardData.slice(0, 10);
+            }
+            
+            // 渲染排行榜
+            leaderboardContainer.innerHTML = `
+                <h2 style="text-align: center; color: white; margin-bottom: 2rem;">全球排行榜</h2>
+                
+                <div class="leaderboard-card">
+                    <div class="leaderboard-header">
+                        <h3 class="leaderboard-title">顶级打字大师</h3>
+                        <p class="leaderboard-description">查看全球玩家的打字成绩排名</p>
+                    </div>
+                    
+                    <div class="leaderboard-content">
+                        ${displayData.map((item, index) => {
+                            const isCurrentUser = currentUser && item.id === currentUser.id;
+                            let medalClass = '';
+                            if (index < 3) {
+                                medalClass = index === 0 ? 'medal-gold' : index === 1 ? 'medal-silver' : 'medal-bronze';
+                            }
+                            return `
+                                <div class="leaderboard-item ${isCurrentUser ? 'current-user' : ''}">
+                                    <div class="leaderboard-rank ${medalClass}">
+                                        ${isCurrentUser && currentUserRank > 9 ? '我的' : (index + 1)}
+                                    </div>
+                                    <div class="leaderboard-user">
+                                        <div class="leaderboard-username">${item.username} ${isCurrentUser ? '(你)' : ''}</div>
+                                        <div class="leaderboard-stats">WPM: ${item.wpm} | 准确率: ${item.accuracy}%</div>
+                                    </div>
+                                    <div class="leaderboard-score">
+                                        <div class="leaderboard-points">${item.score}</div>
+                                        <div class="leaderboard-points-label">积分</div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                
+                ${!currentUser ? `
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button class="login-btn" id="leaderboard-login-button">登录以参与排名</button>
+                    </div>
+                ` : ''}
+            `;
+            
+            if (!currentUser) {
+                document.getElementById('leaderboard-login-button').addEventListener('click', showAuthModal);
+            }
+        }
+        
+        // 加载设置页面
+        function loadSettingsPage() {
+            const settingsContainer = dom.settingsPage;
+            
+            // 检查用户是否登录
+            if (!currentUser) {
+                settingsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fa fa-lock"></i>
+                        </div>
+                        <h3 class="empty-state-title">需要登录</h3>
+                        <p class="empty-state-description">请登录后管理您的设置</p>
+                        <button class="login-btn" id="settings-login-button">登录/注册</button>
+                    </div>
+                `;
+                
+                document.getElementById('settings-login-button').addEventListener('click', showAuthModal);
+                return;
+            }
+            
+            // 确保用户设置存在
+            if (!currentUser.settings) {
+                currentUser.settings = {
+                    soundEnabled: true,
+                    soundVolume: 0.5,
+                    highlightEnabled: true,
+                    gameDuration: 60
+                };
+            }
+            
+            // 渲染设置页面
+            settingsContainer.innerHTML = `
+                <h2 style="text-align: center; color: white; margin-bottom: 2rem;">设置</h2>
+                
+                <div class="game-card">
+                    <div class="settings-section">
+                        <h3 class="settings-title">游戏设置</h3>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">音效</div>
+                                <div class="setting-description">启用或禁用游戏音效</div>
+                            </div>
+                            <div class="setting-control">
+                                <label class="setting-toggle">
+                                    <input type="checkbox" id="sound-toggle" ${currentUser.settings.soundEnabled ? 'checked' : ''}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">音量</div>
+                                <div class="setting-description">调整游戏音量大小</div>
+                            </div>
+                            <div class="setting-control">
+                                <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="${currentUser.settings.soundVolume}">
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">字符高亮</div>
+                                <div class="setting-description">启用或禁用当前输入字符高亮</div>
+                            </div>
+                            <div class="setting-control">
+                                <label class="setting-toggle">
+                                    <input type="checkbox" id="highlight-toggle" ${currentUser.settings.highlightEnabled ? 'checked' : ''}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">游戏时长</div>
+                                <div class="setting-description">设置游戏默认时长</div>
+                            </div>
+                            <div class="setting-control">
+                                <select id="duration-setting" class="setting-select" style="width: auto;">
+                                    <option value="60" ${currentUser.settings.gameDuration === 60 ? 'selected' : ''}>60秒</option>
+                                    <option value="120" ${currentUser.settings.gameDuration === 120 ? 'selected' : ''}>120秒</option>
+                                    <option value="180" ${currentUser.settings.gameDuration === 180 ? 'selected' : ''}>180秒</option>
+                                    <option value="300" ${currentUser.settings.gameDuration === 300 ? 'selected' : ''}>300秒</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h3 class="settings-title">账户设置</h3>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">用户名</div>
+                                <div class="setting-description">${currentUser.username}</div>
+                            </div>
+                            <div class="setting-control">
+                                <button class="control-btn secondary-btn" style="opacity: 0.5; cursor: not-allowed;">编辑</button>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">邮箱</div>
+                                <div class="setting-description">${currentUser.email}</div>
+                            </div>
+                            <div class="setting-control">
+                                <button class="control-btn secondary-btn" style="opacity: 0.5; cursor: not-allowed;">编辑</button>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">密码</div>
+                                <div class="setting-description">••••••••</div>
+                            </div>
+                            <div class="setting-control">
+                                <button class="control-btn secondary-btn" style="opacity: 0.5; cursor: not-allowed;">修改</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button class="logout-btn" id="settings-logout-button">退出登录</button>
+                    </div>
+                </div>
+            `;
+            
+            // 绑定设置变更事件
+            document.getElementById('sound-toggle').addEventListener('change', (e) => {
+                updateUserSetting('soundEnabled', e.target.checked);
+            });
+            
+            document.getElementById('volume-slider').addEventListener('input', (e) => {
+                updateUserSetting('soundVolume', parseFloat(e.target.value));
+            });
+            
+            document.getElementById('highlight-toggle').addEventListener('change', (e) => {
+                updateUserSetting('highlightEnabled', e.target.checked);
+            });
+            
+            document.getElementById('duration-setting').addEventListener('change', (e) => {
+                updateUserSetting('gameDuration', parseInt(e.target.value));
+                // 同时更新游戏页面的时长设置
+                dom.gameDurationSetting.value = e.target.value;
+            });
+            
+            document.getElementById('settings-logout-button').addEventListener('click', logout);
+        }
+        
+        // 更新用户设置
+        async function updateUserSetting(key, value) {
+            if (!currentUser) {
+                return;
+            }
+            
+            // 更新本地设置
+            if (!currentUser.settings) {
+                currentUser.settings = {};
+            }
+            currentUser.settings[key] = value;
+            
+            // 保存到本地存储
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            // 尝试保存到服务器
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/settings`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+                    },
+                    body: JSON.stringify({ [key]: value })
+                });
+                
+                if (!response.ok) {
+                    console.error('保存设置失败:', await response.text());
+                }
+            } catch (error) {
+                console.error('保存设置失败:', error);
+            }
+        }
+        
+        // getSentenceFromAPI函数已在前面定义
+        
+        // 检查用户登录状态
+        function checkAuthStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            const authToken = localStorage.getItem('authToken');
+            
+            if (savedUser && authToken) {
+                currentUser = JSON.parse(savedUser);
+                updateUIForLoggedInUser();
+            } else {
+                updateUIForLoggedOutUser();
+            }
+        }
+        
+        // 初始化应用
+        function initializeApp() {
+            // 绑定事件监听器
+            dom.startGameButton.addEventListener('click', startGame);
+            dom.pauseGameButton.addEventListener('click', togglePause);
+            dom.typingInput.addEventListener('input', handleTyping);
+            dom.typingInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    if (!currentGameState.isPlaying) {
+                        startGame();
+                    } else {
+                        togglePause();
+                    }
+                }
+            });
+            
+            dom.closeGameOverModal.addEventListener('click', hideGameOverModal);
+            dom.playAgainButton.addEventListener('click', () => {
+                hideGameOverModal();
+                startGame();
+            });
+            dom.shareResultsButton.addEventListener('click', shareResults);
+            
+            dom.showLoginButton.addEventListener('click', showAuthModal);
+            dom.showRegisterButton.addEventListener('click', () => {
+                showAuthModal('register');
+            });
+            dom.closeAuthModal.addEventListener('click', hideAuthModal);
+            dom.authModalLoginButton.addEventListener('click', handleLogin);
+            dom.authModalRegisterButton.addEventListener('click', handleRegister);
+            dom.switchToRegister.addEventListener('click', () => {
+                switchAuthForm('register');
+            });
+            dom.switchToLogin.addEventListener('click', () => {
+                switchAuthForm('login');
+            });
+            dom.logoutButton.addEventListener('click', logout);
+            
+            // 导航菜单事件
+            dom.navGameButton.addEventListener('click', () => {
+                showPage('game');
+            });
+            dom.navPracticeButton.addEventListener('click', () => {
+                showPage('practice');
+            });
+            dom.navAchievementsButton.addEventListener('click', () => {
+                showPage('achievements');
+            });
+            dom.navLeaderboardButton.addEventListener('click', () => {
+                showPage('leaderboard');
+            });
+            dom.navSettingsButton.addEventListener('click', () => {
+                showPage('settings');
+            });
+            
+            // 移动端菜单
+            dom.mobileMenuToggle.addEventListener('click', toggleMobileMenu);
+            dom.mobileGameButton.addEventListener('click', () => {
+                showPage('game');
+                hideMobileMenu();
+            });
+            dom.mobilePracticeButton.addEventListener('click', () => {
+                showPage('practice');
+                hideMobileMenu();
+            });
+            dom.mobileAchievementsButton.addEventListener('click', () => {
+                showPage('achievements');
+                hideMobileMenu();
+            });
+            dom.mobileLeaderboardButton.addEventListener('click', () => {
+                showPage('leaderboard');
+                hideMobileMenu();
+            });
+            dom.mobileSettingsButton.addEventListener('click', () => {
+                showPage('settings');
+                hideMobileMenu();
+            });
+            
+            // 键盘快捷键
+            document.addEventListener('keydown', (e) => {
+                // Ctrl+Alt+G - 打开游戏页面
+                if (e.ctrlKey && e.altKey && e.key === 'g') {
+                    e.preventDefault();
+                    showPage('game');
+                }
+                
+                // Ctrl+Alt+P - 打开练习页面
+                if (e.ctrlKey && e.altKey && e.key === 'p') {
+                    e.preventDefault();
+                    showPage('practice');
+                }
+                
+                // Ctrl+Alt+A - 打开成就页面
+                if (e.ctrlKey && e.altKey && e.key === 'a') {
+                    e.preventDefault();
+                    showPage('achievements');
+                }
+                
+                // Ctrl+Alt+L - 打开排行榜页面
+                if (e.ctrlKey && e.altKey && e.key === 'l') {
+                    e.preventDefault();
+                    showPage('leaderboard');
+                }
+                
+                // Ctrl+Alt+S - 打开设置页面
+                if (e.ctrlKey && e.altKey && e.key === 's') {
+                    e.preventDefault();
+                    showPage('settings');
+                }
+            });
+            
+            // 检查用户登录状态
+            checkAuthStatus();
+            
+            // 显示游戏页面
+            showPage('game');
+        }
+        
+        // 页面加载完成后初始化应用
+        document.addEventListener('DOMContentLoaded', initializeApp);
