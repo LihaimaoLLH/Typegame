@@ -1,93 +1,130 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>打字练习 - TypingEnglish</title>
-    <!-- 网页标签图标 -->
     <link rel="icon" type="image/gif" href="https://github.githubassets.com/images/spinners/octocat-spinner-128.gif">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#165DFF',
-                        secondary: '#36D399',
-                        danger: '#F87272',
-                        neutral: '#1E293B',
-                        'neutral-light': '#F8FAFC',
-                        gold: '#FFD700',
-                        silver: '#C0C0C0',
-                        bronze: '#CD7F32'
-                    },
-                    fontFamily: {
-                        inter: ['Inter', 'sans-serif'],
-                    },
-                }
-            }
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #165DFF;
+            --secondary: #36D399;
+            --danger: #F87272;
+            --neutral: #1E293B;
+            --neutral-light: #F8FAFC;
+            --gold: #FFD700;
+            --silver: #C0C0C0;
+            --bronze: #CD7F32;
         }
-    </script>
-    <style type="text/tailwindcss">
-        @layer utilities {
-            .content-auto {
-                content-visibility: auto;
-            }
-            .typing-active {
-                @apply border-b-2 border-primary animate-pulse;
-            }
-            .char-correct {
-                @apply text-secondary;
-            }
-            .char-incorrect {
-                @apply text-danger line-through;
-            }
-            .bg-glass {
-                @apply bg-white/80 backdrop-blur-md;
-            }
-            .text-shadow {
-                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            }
-            .achievement-card {
-                @apply bg-white rounded-lg shadow-md p-4 transition-all duration-300 hover:shadow-lg hover:transform hover:-translate-y-1;
-            }
-            .achievement-locked {
-                @apply bg-gray-100 text-gray-400;
-            }
-            .achievement-unlocked {
-                @apply bg-primary/10 border-l-4 border-primary;
-            }
-            .medal-gold {
-                @apply text-gold;
-            }
-            .medal-silver {
-                @apply text-silver;
-            }
-            .medal-bronze {
-                @apply text-bronze;
-            }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 100%);
+            min-height: 100vh;
+        }
+        
+        .typing-active {
+            border-bottom: 2px solid var(--primary);
+            animation: pulse 1.5s infinite;
+        }
+        
+        .char-correct {
+            color: var(--secondary);
+        }
+        
+        .char-incorrect {
+            color: var(--danger);
+            text-decoration: line-through;
+        }
+        
+        .bg-glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        .achievement-card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .achievement-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-4px);
+        }
+        
+        .achievement-locked {
+            background: #f3f4f6;
+            color: #9ca3af;
+        }
+        
+        .achievement-unlocked {
+            background: rgba(22, 93, 255, 0.05);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .medal-gold {
+            color: var(--gold);
+        }
+        
+        .medal-silver {
+            color: var(--silver);
+        }
+        
+        .medal-bronze {
+            color: var(--bronze);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
         }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body class="font-inter bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
     <!-- 顶部导航栏 -->
     <header class="bg-glass shadow-sm sticky top-0 z-50">
         <div class="container mx-auto px-4 py-3 flex justify-between items-center">
             <div class="flex items-center space-x-2">
-                <i class="fa fa-keyboard-o text-primary text-2xl"></i>
-                <h1 class="text-xl font-bold text-neutral">Typing<span class="text-primary">English</span></h1>
+                <i class="fa fa-keyboard-o text-blue-600 text-2xl"></i>
+                <h1 class="text-xl font-bold text-gray-800">Typing<span class="text-blue-600">English</span></h1>
             </div>
             <nav class="hidden md:flex space-x-6">
-                <a href="#" id="home-link" class="text-primary transition-colors duration-200 font-medium">主页</a>
-                <a href="#" id="practice-link" class="text-neutral hover:text-primary transition-colors duration-200 font-medium">练习模式</a>
-                <a href="#" id="achievements-link" class="text-neutral hover:text-primary transition-colors duration-200 font-medium">成就</a>
-                <a href="#" id="leaderboard-link" class="text-neutral hover:text-primary transition-colors duration-200 font-medium">排行榜</a>
-                <a href="#" id="settings-link" class="text-neutral hover:text-primary transition-colors duration-200 font-medium">设置</a>
+                <a href="#" id="home-link" class="text-blue-600 transition-colors duration-200 font-medium">主页</a>
+                <a href="#" id="practice-link" class="text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium">练习模式</a>
+                <a href="#" id="achievements-link" class="text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium">成就</a>
+                <a href="#" id="leaderboard-link" class="text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium">排行榜</a>
+                <a href="#" id="settings-link" class="text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium">设置</a>
             </nav>
             <div class="flex items-center space-x-3">
-                <div id="user-points" class="hidden md:flex items-center bg-primary/10 px-3 py-1 rounded-full">
+                <div id="user-points" class="hidden md:flex items-center bg-blue-100 px-3 py-1 rounded-full">
                     <i class="fa fa-star text-yellow-500 mr-1"></i>
                     <span class="font-medium">0</span>
                 </div>
@@ -97,10 +134,10 @@
                         退出
                     </button>
                 </div>
-                <button id="login-btn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                <button id="login-btn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
                     登录
                 </button>
-                <button class="md:hidden text-neutral text-xl" id="mobile-menu-btn">
+                <button class="md:hidden text-gray-700 text-xl" id="mobile-menu-btn">
                     <i class="fa fa-bars"></i>
                 </button>
             </div>
@@ -109,37 +146,37 @@
         <!-- 移动端菜单 -->
         <div id="mobile-menu" class="md:hidden hidden bg-white shadow-lg">
             <div class="px-4 py-3 flex flex-col space-y-3">
-                <a href="#" class="text-neutral hover:text-primary py-2 home-mobile-link">主页</a>
-                <a href="#" class="text-neutral hover:text-primary py-2 practice-mobile-link">练习模式</a>
-                <a href="#" class="text-neutral hover:text-primary py-2 achievements-mobile-link">成就</a>
-                <a href="#" class="text-neutral hover:text-primary py-2 leaderboard-mobile-link">排行榜</a>
-                <a href="#" class="text-neutral hover:text-primary py-2 settings-mobile-link">设置</a>
+                <a href="#" class="text-gray-700 hover:text-blue-600 py-2 home-mobile-link">主页</a>
+                <a href="#" class="text-gray-700 hover:text-blue-600 py-2 practice-mobile-link">练习模式</a>
+                <a href="#" class="text-gray-700 hover:text-blue-600 py-2 achievements-mobile-link">成就</a>
+                <a href="#" class="text-gray-700 hover:text-blue-600 py-2 leaderboard-mobile-link">排行榜</a>
+                <a href="#" class="text-gray-700 hover:text-blue-600 py-2 settings-mobile-link">设置</a>
                 <div id="mobile-user-info" class="hidden">
                     <div class="flex items-center justify-between py-2">
-                        <span class="text-neutral">用户:</span>
+                        <span class="text-gray-700">用户:</span>
                         <span id="mobile-username" class="font-medium"></span>
                     </div>
                     <div class="flex items-center justify-between py-2">
-                        <span class="text-neutral">积分:</span>
+                        <span class="text-gray-700">积分:</span>
                         <span id="mobile-points" class="font-medium">0</span>
                     </div>
                     <button id="mobile-logout-btn" class="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg mt-2">退出登录</button>
                 </div>
                 <div id="mobile-login-section" class="pt-2">
-                    <button class="w-full px-4 py-2 bg-primary text-white rounded-lg">登录</button>
+                    <button class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg">登录</button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- 主要内容区 - 动态加载内容 -->
+    <!-- 主要内容区 -->
     <main class="flex-grow container mx-auto px-4 py-8" id="main-content">
-        <!-- 默认显示主页内容 -->
-        <div id="home-page">
+        <!-- 主页内容 -->
+        <div id="home-page" class="fade-in">
             <!-- 游戏卡片 -->
             <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden transform transition-all duration-300 hover:shadow-2xl">
                 <!-- 游戏头部 -->
-                <div class="bg-primary text-white p-6">
+                <div class="bg-blue-600 text-white p-6">
                     <div class="flex justify-between items-center">
                         <h2 class="text-2xl font-bold">单词挑战</h2>
                         <div class="flex space-x-4">
@@ -163,9 +200,9 @@
                 <div class="p-6">
                     <!-- 难度选择 -->
                     <div class="mb-6 flex justify-between items-center">
-                        <div class="text-neutral">
+                        <div class="text-gray-700">
                             <p class="text-sm">难度</p>
-                            <select id="difficulty" class="bg-gray-100 border-0 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:bg-white">
+                            <select id="difficulty" class="bg-gray-100 border-0 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-600 focus:bg-white">
                                 <option value="easy">简单</option>
                                 <option value="medium" selected>中等</option>
                                 <option value="hard">困难</option>
@@ -173,10 +210,10 @@
                             </select>
                         </div>
                         <div class="flex space-x-2">
-                            <button id="pause-btn" class="px-4 py-3 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center hidden">
+                            <button id="pause-btn" class="px-4 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center hidden">
                                 <i class="fa fa-pause mr-2"></i> 暂停
                             </button>
-                            <button id="start-btn" class="px-6 py-3 bg-secondary text-white rounded-lg hover:bg-secondary/90 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center">
+                            <button id="start-btn" class="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center">
                                 <i class="fa fa-play mr-2"></i> 开始游戏
                             </button>
                         </div>
@@ -184,7 +221,7 @@
 
                     <!-- 句子显示区 -->
                     <div class="mb-6 p-4 bg-gray-50 rounded-xl min-h-[120px] flex items-center">
-                        <p id="sentence" class="text-lg md:text-xl text-neutral">
+                        <p id="sentence" class="text-lg md:text-xl text-gray-700">
                             准备好了吗?点击开始按钮,然后输入显示的英文句子.
                         </p>
                     </div>
@@ -195,7 +232,7 @@
                         <input 
                             type="text" 
                             id="typing-input" 
-                            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200 outline-none"
+                            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all duration-200 outline-none"
                             placeholder="开始输入..."
                             disabled
                         >
@@ -205,15 +242,15 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                         <div class="bg-gray-50 p-4 rounded-lg">
                             <p class="text-sm text-gray-500">正确率</p>
-                            <p id="accuracy" class="text-xl font-bold text-neutral">0%</p>
+                            <p id="accuracy" class="text-xl font-bold text-gray-700">0%</p>
                         </div>
                         <div class="bg-gray-50 p-4 rounded-lg">
                             <p class="text-sm text-gray-500">已完成单词</p>
-                            <p id="words-completed" class="text-xl font-bold text-neutral">0</p>
+                            <p id="words-completed" class="text-xl font-bold text-gray-700">0</p>
                         </div>
                         <div class="bg-gray-50 p-4 rounded-lg">
                             <p class="text-sm text-gray-500">错误数</p>
-                            <p id="errors" class="text-xl font-bold text-neutral">0</p>
+                            <p id="errors" class="text-xl font-bold text-gray-700">0</p>
                         </div>
                     </div>
                 </div>
@@ -221,7 +258,7 @@
 
             <!-- 游戏说明 -->
             <div class="max-w-4xl mx-auto mt-8 bg-white rounded-2xl shadow-lg p-6">
-                <h3 class="text-xl font-bold text-neutral mb-4">游戏说明</h3>
+                <h3 class="text-xl font-bold text-gray-800 mb-4">游戏说明</h3>
                 <div class="space-y-3 text-gray-600">
                     <p>1. 选择难度后点击"开始游戏"按钮</p>
                     <p>2. 输入显示的英文句子,尽量快速且准确</p>
@@ -254,13 +291,13 @@
     </main>
 
     <!-- 页脚 -->
-    <footer class="bg-neutral text-white py-8">
+    <footer class="bg-gray-800 text-white py-8">
         <div class="container mx-auto px-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div>
                     <div class="flex items-center space-x-2 mb-4">
-                        <i class="fa fa-keyboard-o text-primary text-2xl"></i>
-                        <h2 class="text-xl font-bold">Typing<span class="text-primary">English</span></h2>
+                        <i class="fa fa-keyboard-o text-blue-600 text-2xl"></i>
+                        <h2 class="text-xl font-bold">Typing<span class="text-blue-600">English</span></h2>
                     </div>
                     <p class="text-gray-400">
                         通过打字练习提高你的英语水平,一举两得!
@@ -269,27 +306,27 @@
                 <div>
                     <h3 class="text-lg font-semibold mb-4">快速链接</h3>
                     <ul class="space-y-2 text-gray-400">
-                        <li><a href="#" id="footer-home-link" class="hover:text-primary transition-colors duration-200">主页</a></li>
-                        <li><a href="#" id="footer-practice-link" class="hover:text-primary transition-colors duration-200">练习模式</a></li>
-                        <li><a href="#" id="footer-achievements-link" class="hover:text-primary transition-colors duration-200">成就</a></li>
-                        <li><a href="#" id="footer-leaderboard-link" class="hover:text-primary transition-colors duration-200">排行榜</a></li>
-                        <li><a href="#" id="footer-settings-link" class="hover:text-primary transition-colors duration-200">设置</a></li>
+                        <li><a href="#" id="footer-home-link" class="hover:text-blue-600 transition-colors duration-200">主页</a></li>
+                        <li><a href="#" id="footer-practice-link" class="hover:text-blue-600 transition-colors duration-200">练习模式</a></li>
+                        <li><a href="#" id="footer-achievements-link" class="hover:text-blue-600 transition-colors duration-200">成就</a></li>
+                        <li><a href="#" id="footer-leaderboard-link" class="hover:text-blue-600 transition-colors duration-200">排行榜</a></li>
+                        <li><a href="#" id="footer-settings-link" class="hover:text-blue-600 transition-colors duration-200">设置</a></li>
                     </ul>
                 </div>
                 <div>
                     <h3 class="text-lg font-semibold mb-4">联系我们</h3>
                     <ul class="space-y-2 text-gray-400">
                         <li class="flex items-center">
-                            <i class="fa fa-envelope-o mr-2 text-primary"></i>
-                            <a href="contact.html" class="hover:text-primary transition-colors duration-200">contact@typingenglish.com</a>
+                            <i class="fa fa-envelope-o mr-2 text-blue-600"></i>
+                            <a href="mailto:contact@typingenglish.com" class="hover:text-blue-600 transition-colors duration-200">contact@typingenglish.com</a>
                         </li>
                         <li class="flex items-center">
-                            <i class="fa fa-github mr-2 text-primary"></i>
-                            <a href="Github.html" class="hover:text-primary transition-colors duration-200">GitHub</a>
+                            <i class="fa fa-github mr-2 text-blue-600"></i>
+                            <a href="#" class="hover:text-blue-600 transition-colors duration-200">GitHub</a>
                         </li>
                         <li class="flex items-center">
-                            <i class="fa fa-twitter mr-2 text-primary"></i>
-                            <a href="twitter.html" class="hover:text-primary transition-colors duration-200">Twitter</a>
+                            <i class="fa fa-twitter mr-2 text-blue-600"></i>
+                            <a href="#" class="hover:text-blue-600 transition-colors duration-200">Twitter</a>
                         </li>
                     </ul>
                 </div>
@@ -304,28 +341,28 @@
     <div id="game-over-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 transform transition-all duration-300 scale-95 opacity-0" id="modal-content">
             <div class="p-6 text-center">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-600 mb-4">
                     <i class="fa fa-trophy text-3xl"></i>
                 </div>
-                <h3 class="text-2xl font-bold text-neutral mb-2">游戏结束!</h3>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">游戏结束!</h3>
                 <p class="text-gray-500 mb-6">你的成绩</p>
                 
                 <div class="grid grid-cols-2 gap-4 mb-6">
                     <div class="bg-gray-50 p-4 rounded-lg">
                         <p class="text-sm text-gray-500">最终分数</p>
-                        <p id="final-score" class="text-2xl font-bold text-primary">0</p>
+                        <p id="final-score" class="text-2xl font-bold text-blue-600">0</p>
                     </div>
                     <div class="bg-gray-50 p-4 rounded-lg">
                         <p class="text-sm text-gray-500">打字速度</p>
-                        <p id="final-wpm" class="text-2xl font-bold text-primary">0 WPM</p>
+                        <p id="final-wpm" class="text-2xl font-bold text-blue-600">0 WPM</p>
                     </div>
                     <div class="bg-gray-50 p-4 rounded-lg">
                         <p class="text-sm text-gray-500">正确率</p>
-                        <p id="final-accuracy" class="text-2xl font-bold text-primary">0%</p>
+                        <p id="final-accuracy" class="text-2xl font-bold text-blue-600">0%</p>
                     </div>
                     <div class="bg-gray-50 p-4 rounded-lg">
                         <p class="text-sm text-gray-500">完成单词</p>
-                        <p id="final-words" class="text-2xl font-bold text-primary">0</p>
+                        <p id="final-words" class="text-2xl font-bold text-blue-600">0</p>
                     </div>
                 </div>
                 
@@ -336,10 +373,10 @@
                 </div>
                 
                 <div class="flex space-x-4">
-                    <button id="play-again-btn" class="flex-1 px-4 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-200">
+                    <button id="play-again-btn" class="flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200">
                         返回主页
                     </button>
-                    <button id="share-btn" class="flex-1 px-4 py-3 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200">
+                    <button id="share-btn" class="flex-1 px-4 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all duration-200">
                         分享成绩
                     </button>
                 </div>
@@ -352,31 +389,31 @@
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 transform transition-all duration-300 scale-95 opacity-0" id="auth-modal-content">
             <div class="p-6">
                 <div class="flex justify-between items-center mb-6">
-                    <h3 class="text-2xl font-bold text-neutral" id="auth-modal-title">登录</h3>
+                    <h3 class="text-2xl font-bold text-gray-800" id="auth-modal-title">登录</h3>
                     <button id="close-auth-modal" class="text-gray-500 hover:text-gray-700">
                         <i class="fa fa-times"></i>
                     </button>
                 </div>
                 
                 <div class="flex border-b border-gray-200 mb-6">
-                    <button id="login-tab" class="flex-1 py-2 font-medium text-primary border-b-2 border-primary">登录</button>
+                    <button id="login-tab" class="flex-1 py-2 font-medium text-blue-600 border-b-2 border-blue-600">登录</button>
                     <button id="register-tab" class="flex-1 py-2 font-medium text-gray-500">注册</button>
                 </div>
                 
                 <form id="login-form" class="space-y-4">
                     <div>
                         <label for="login-username" class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
-                        <input type="text" id="login-username" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary" required>
+                        <input type="text" id="login-username" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600" required>
                     </div>
                     <div>
                         <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">密码</label>
-                        <input type="password" id="login-password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary" required>
+                        <input type="password" id="login-password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600" required>
                     </div>
                     <div class="flex items-center">
-                        <input type="checkbox" id="remember-me" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                        <input type="checkbox" id="remember-me" class="h-4 w-4 text-blue-600 focus:ring-blue-600 border-gray-300 rounded">
                         <label for="remember-me" class="ml-2 block text-sm text-gray-700">记住我</label>
                     </div>
-                    <button type="submit" class="w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-200">
+                    <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200">
                         登录
                     </button>
                 </form>
@@ -384,23 +421,23 @@
                 <form id="register-form" class="space-y-4 hidden">
                     <div>
                         <label for="register-username" class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
-                        <input type="text" id="register-username" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary" required>
+                        <input type="text" id="register-username" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600" required>
                         <p class="text-xs text-gray-500 mt-1">用户名长度3-20个字符，只能包含字母、数字和下划线</p>
                     </div>
                     <div>
                         <label for="register-email" class="block text-sm font-medium text-gray-700 mb-1">邮箱</label>
-                        <input type="email" id="register-email" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary" required>
+                        <input type="email" id="register-email" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600" required>
                     </div>
                     <div>
                         <label for="register-password" class="block text-sm font-medium text-gray-700 mb-1">密码</label>
-                        <input type="password" id="register-password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary" required>
+                        <input type="password" id="register-password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600" required>
                         <p class="text-xs text-gray-500 mt-1">密码长度至少6个字符</p>
                     </div>
                     <div>
                         <label for="register-confirm-password" class="block text-sm font-medium text-gray-700 mb-1">确认密码</label>
-                        <input type="password" id="register-confirm-password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary" required>
+                        <input type="password" id="register-confirm-password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600" required>
                     </div>
-                    <button type="submit" class="w-full px-4 py-2 bg-secondary text-white rounded-lg hover:bg-secondary/90 transition-all duration-200">
+                    <button type="submit" class="w-full px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all duration-200">
                         注册
                     </button>
                 </form>
@@ -410,589 +447,7 @@
         </div>
     </div>
 
-    <!-- 音频元素 -->
-    <audio id="typing-sound" preload="auto">
-        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
-    </audio>
-    <audio id="correct-sound" preload="auto">
-        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
-    </audio>
-    <audio id="error-sound" preload="auto">
-        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
-    </audio>
-    <audio id="complete-sound" preload="auto">
-        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
-    </audio>
-    <audio id="game-start-sound" preload="auto">
-        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
-    </audio>
-    <audio id="game-over-sound" preload="auto">
-        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
-    </audio>
-    <audio id="achievement-sound" preload="auto">
-        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
-    </audio>
-
     <script>
-        // 声音管理器
-        class SoundManager {
-            constructor() {
-                this.sounds = {
-                    typing: document.getElementById('typing-sound'),
-                    correct: document.getElementById('correct-sound'),
-                    error: document.getElementById('error-sound'),
-                    complete: document.getElementById('complete-sound'),
-                    gameStart: document.getElementById('game-start-sound'),
-                    gameOver: document.getElementById('game-over-sound'),
-                    achievement: document.getElementById('achievement-sound')
-                };
-                
-                this.enabled = true;
-                this.volume = 0.5;
-                this.lastTypingTime = 0;
-                this.typingCooldown = 50; // 打字音效冷却时间(毫秒)
-                
-                this.initSounds();
-            }
-            
-            // 初始化声音
-            initSounds() {
-                // 为所有音频元素设置基本属性
-                Object.values(this.sounds).forEach(sound => {
-                    sound.volume = this.volume;
-                });
-                
-                // 生成简单的音效
-                this.generateSounds();
-            }
-            
-            // 生成简单的音效 (使用Web Audio API)
-            generateSounds() {
-                try {
-                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                    
-                    // 打字音效 - 短促的点击声
-                    this.generateTypingSound(audioContext);
-                    
-                    // 正确音效 - 清脆的提示音
-                    this.generateCorrectSound(audioContext);
-                    
-                    // 错误音效 - 低沉的提示音
-                    this.generateErrorSound(audioContext);
-                    
-                    // 完成音效 - 上升的音调
-                    this.generateCompleteSound(audioContext);
-                    
-                    // 游戏开始音效
-                    this.generateGameStartSound(audioContext);
-                    
-                    // 游戏结束音效
-                    this.generateGameOverSound(audioContext);
-                    
-                    // 成就解锁音效
-                    this.generateAchievementSound(audioContext);
-                    
-                } catch (error) {
-                    console.warn('Web Audio API不支持，使用静音模式');
-                }
-            }
-            
-            // 生成打字音效
-            generateTypingSound(audioContext) {
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-                oscillator.type = 'sine';
-                
-                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
-                
-                oscillator.start(audioContext.currentTime);
-                oscillator.stop(audioContext.currentTime + 0.1);
-            }
-            
-            // 生成正确音效
-            generateCorrectSound(audioContext) {
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
-                oscillator.type = 'sine';
-                
-                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-                
-                oscillator.start(audioContext.currentTime);
-                oscillator.stop(audioContext.currentTime + 0.3);
-            }
-            
-            // 生成错误音效
-            generateErrorSound(audioContext) {
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                oscillator.frequency.setValueAtTime(220, audioContext.currentTime); // A3
-                oscillator.type = 'sawtooth';
-                
-                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
-                
-                oscillator.start(audioContext.currentTime);
-                oscillator.stop(audioContext.currentTime + 0.4);
-            }
-            
-            // 生成完成音效
-            generateCompleteSound(audioContext) {
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                // 上升的音调
-                oscillator.frequency.setValueAtTime(261.63, audioContext.currentTime); // C4
-                oscillator.frequency.exponentialRampToValueAtTime(523.25, audioContext.currentTime + 0.5); // C5
-                oscillator.type = 'sine';
-                
-                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-                
-                oscillator.start(audioContext.currentTime);
-                oscillator.stop(audioContext.currentTime + 0.5);
-            }
-            
-            // 生成游戏开始音效
-            generateGameStartSound(audioContext) {
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                oscillator.frequency.setValueAtTime(392, audioContext.currentTime); // G4
-                oscillator.frequency.exponentialRampToValueAtTime(523.25, audioContext.currentTime + 0.3); // C5
-                oscillator.type = 'sine';
-                
-                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-                
-                oscillator.start(audioContext.currentTime);
-                oscillator.stop(audioContext.currentTime + 0.5);
-            }
-            
-            // 生成游戏结束音效
-            generateGameOverSound(audioContext) {
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                // 下降的音调
-                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
-                oscillator.frequency.exponentialRampToValueAtTime(130.81, audioContext.currentTime + 1); // C3
-                oscillator.type = 'sine';
-                
-                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
-                
-                oscillator.start(audioContext.currentTime);
-                oscillator.stop(audioContext.currentTime + 1);
-            }
-            
-            // 生成成就解锁音效
-            generateAchievementSound(audioContext) {
-                const times = [0, 0.1, 0.2, 0.3, 0.4];
-                const frequencies = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5, E5, G5, C6, E6
-                
-                times.forEach((time, index) => {
-                    const oscillator = audioContext.createOscillator();
-                    const gainNode = audioContext.createGain();
-                    
-                    oscillator.connect(gainNode);
-                    gainNode.connect(audioContext.destination);
-                    
-                    oscillator.frequency.setValueAtTime(frequencies[index], audioContext.currentTime + time);
-                    oscillator.type = 'sine';
-                    
-                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime + time);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + time + 0.2);
-                    
-                    oscillator.start(audioContext.currentTime + time);
-                    oscillator.stop(audioContext.currentTime + time + 0.2);
-                });
-            }
-            
-            // 播放声音
-            play(soundName) {
-                if (!this.enabled) return;
-                
-                try {
-                    const sound = this.sounds[soundName];
-                    if (sound) {
-                        sound.currentTime = 0;
-                        sound.volume = this.volume;
-                        sound.play().catch(e => console.log('音频播放失败:', e));
-                    }
-                } catch (error) {
-                    console.log('播放声音失败:', error);
-                }
-            }
-            
-            // 播放打字音效 (带冷却时间)
-            playTyping() {
-                const now = Date.now();
-                if (now - this.lastTypingTime > this.typingCooldown) {
-                    this.play('typing');
-                    this.lastTypingTime = now;
-                }
-            }
-            
-            // 设置音量
-            setVolume(volume) {
-                this.volume = Math.max(0, Math.min(1, volume));
-                Object.values(this.sounds).forEach(sound => {
-                    sound.volume = this.volume;
-                });
-            }
-            
-            // 启用/禁用声音
-            setEnabled(enabled) {
-                this.enabled = enabled;
-            }
-            
-            // 切换声音状态
-            toggle() {
-                this.enabled = !this.enabled;
-                return this.enabled;
-            }
-        }
-
-        // 用户管理类 - 使用localStorage存储数据
-        class UserManager {
-            constructor() {
-                this.usersKey = 'typingGameUsers';
-                this.currentUserKey = 'typingGameCurrentUser';
-                this.achievementsKey = 'typingGameAchievements';
-                this.soundManager = new SoundManager();
-                this.initDefaultAchievements();
-            }
-
-            // 初始化默认成就
-            initDefaultAchievements() {
-                const defaultAchievements = [
-                    { id: 1, name: '打字新手', description: '完成第一局游戏', icon: 'fa-keyboard-o', medal: 'bronze', points: 10, conditionType: 'games_played', conditionValue: 1 },
-                    { id: 2, name: '速度之星', description: '打字速度达到50 WPM', icon: 'fa-bolt', medal: 'silver', points: 25, conditionType: 'wpm', conditionValue: 50 },
-                    { id: 3, name: '精准大师', description: '准确率达到95%', icon: 'fa-bullseye', medal: 'silver', points: 25, conditionType: 'accuracy', conditionValue: 95 },
-                    { id: 4, name: '百词斩', description: '累计完成100个单词', icon: 'fa-flag-checkered', medal: 'bronze', points: 15, conditionType: 'words_completed', conditionValue: 100 },
-                    { id: 5, name: '专家挑战者', description: '在专家难度下完成游戏', icon: 'fa-graduation-cap', medal: 'gold', points: 50, conditionType: 'expert_completion', conditionValue: 1 },
-                    { id: 6, name: '马拉松选手', description: '完成10局游戏', icon: 'fa-road', medal: 'bronze', points: 20, conditionType: 'games_played', conditionValue: 10 },
-                    { id: 7, name: '极速传说', description: '打字速度达到100 WPM', icon: 'fa-rocket', medal: 'gold', points: 100, conditionType: 'wpm', conditionValue: 100 },
-                    { id: 8, name: '完美主义', description: '准确率达到100%', icon: 'fa-star', medal: 'gold', points: 50, conditionType: 'accuracy', conditionValue: 100 },
-                    { id: 9, name: '单词达人', description: '累计完成500个单词', icon: 'fa-trophy', medal: 'silver', points: 40, conditionType: 'words_completed', conditionValue: 500 },
-                    { id: 10, name: '全能玩家', description: '在所有难度下都完成游戏', icon: 'fa-globe', medal: 'gold', points: 75, conditionType: 'all_difficulties', conditionValue: 1 }
-                ];
-
-                if (!localStorage.getItem(this.achievementsKey)) {
-                    localStorage.setItem(this.achievementsKey, JSON.stringify(defaultAchievements));
-                }
-            }
-
-            // 获取所有用户
-            getUsers() {
-                return JSON.parse(localStorage.getItem(this.usersKey)) || [];
-            }
-
-            // 保存用户数据
-            saveUsers(users) {
-                localStorage.setItem(this.usersKey, JSON.stringify(users));
-            }
-
-            // 获取当前用户
-            getCurrentUser() {
-                return JSON.parse(localStorage.getItem(this.currentUserKey));
-            }
-
-            // 设置当前用户
-            setCurrentUser(user) {
-                localStorage.setItem(this.currentUserKey, JSON.stringify(user));
-            }
-
-            // 清除当前用户
-            clearCurrentUser() {
-                localStorage.removeItem(this.currentUserKey);
-            }
-
-            // 注册用户
-            register(userData) {
-                const users = this.getUsers();
-                
-                // 验证用户名格式
-                if (!/^[a-zA-Z0-9_]{3,20}$/.test(userData.username)) {
-                    return { success: false, message: '用户名格式不正确（3-20位字母、数字或下划线）' };
-                }
-
-                // 检查用户名是否已存在
-                if (users.find(user => user.username === userData.username)) {
-                    return { success: false, message: '用户名已存在' };
-                }
-
-                // 检查邮箱是否已存在
-                if (users.find(user => user.email === userData.email)) {
-                    return { success: false, message: '邮箱已被注册' };
-                }
-
-                // 验证密码长度
-                if (userData.password.length < 6) {
-                    return { success: false, message: '密码长度至少6个字符' };
-                }
-
-                // 创建新用户
-                const newUser = {
-                    id: Date.now().toString(),
-                    username: userData.username,
-                    email: userData.email,
-                    password: this.hashPassword(userData.password), // 简单哈希，实际项目中应该使用更安全的方法
-                    createdAt: new Date().toISOString(),
-                    stats: {
-                        points: 0,
-                        bestWPM: 0,
-                        bestAccuracy: 0,
-                        gamesPlayed: 0,
-                        totalWordsCompleted: 0,
-                        totalErrors: 0,
-                        totalTimePlayed: 0
-                    },
-                    settings: {
-                        soundEnabled: true,
-                        highlightEnabled: true,
-                        gameDuration: 120,
-                        soundVolume: 0.5
-                    },
-                    unlockedAchievements: [],
-                    gameHistory: [],
-                    difficultiesCompleted: []
-                };
-
-                users.push(newUser);
-                this.saveUsers(users);
-
-                // 播放注册成功音效
-                this.soundManager.play('correct');
-
-                return {
-                    success: true,
-                    message: '注册成功',
-                    user: this.getUserWithoutPassword(newUser)
-                };
-            }
-
-            // 登录用户
-            login(username, password) {
-                const users = this.getUsers();
-                const user = users.find(u => u.username === username);
-                
-                if (!user) {
-                    return { success: false, message: '用户名或密码错误' };
-                }
-
-                if (user.password !== this.hashPassword(password)) {
-                    return { success: false, message: '用户名或密码错误' };
-                }
-
-                this.setCurrentUser(this.getUserWithoutPassword(user));
-                
-                // 播放登录成功音效
-                this.soundManager.play('correct');
-                
-                return {
-                    success: true,
-                    message: '登录成功',
-                    user: this.getUserWithoutPassword(user)
-                };
-            }
-
-            // 更新用户数据
-            updateUser(updatedUser) {
-                const users = this.getUsers();
-                const index = users.findIndex(u => u.id === updatedUser.id);
-                
-                if (index !== -1) {
-                    // 保留密码字段
-                    updatedUser.password = users[index].password;
-                    users[index] = updatedUser;
-                    this.saveUsers(users);
-                    
-                    // 如果更新的是当前用户，也更新当前用户数据
-                    const currentUser = this.getCurrentUser();
-                    if (currentUser && currentUser.id === updatedUser.id) {
-                        this.setCurrentUser(this.getUserWithoutPassword(updatedUser));
-                    }
-                }
-            }
-
-            // 保存游戏记录
-            saveGameRecord(userId, gameData) {
-                const users = this.getUsers();
-                const user = users.find(u => u.id === userId);
-                
-                if (!user) return null;
-
-                const record = {
-                    id: Date.now().toString(),
-                    difficulty: gameData.difficulty,
-                    duration: gameData.duration,
-                    score: gameData.score,
-                    wpm: gameData.wpm,
-                    accuracy: gameData.accuracy,
-                    wordsCompleted: gameData.wordsCompleted,
-                    errors: gameData.errors,
-                    playedAt: new Date().toISOString()
-                };
-
-                // 更新用户统计
-                user.stats.points += gameData.score;
-                user.stats.bestWPM = Math.max(user.stats.bestWPM, gameData.wpm);
-                user.stats.bestAccuracy = Math.max(user.stats.bestAccuracy, gameData.accuracy);
-                user.stats.gamesPlayed += 1;
-                user.stats.totalWordsCompleted += gameData.wordsCompleted;
-                user.stats.totalErrors += gameData.errors;
-                user.stats.totalTimePlayed += gameData.duration;
-
-                // 记录完成的难度
-                if (!user.difficultiesCompleted.includes(gameData.difficulty)) {
-                    user.difficultiesCompleted.push(gameData.difficulty);
-                }
-
-                // 添加游戏记录
-                user.gameHistory.unshift(record);
-                if (user.gameHistory.length > 50) {
-                    user.gameHistory = user.gameHistory.slice(0, 50);
-                }
-
-                this.saveUsers(users);
-
-                // 检查成就解锁
-                const newAchievements = this.checkAchievements(user);
-                if (newAchievements.length > 0) {
-                    user.unlockedAchievements.push(...newAchievements.map(a => a.id));
-                    this.saveUsers(users);
-                    
-                    // 更新当前用户
-                    const currentUser = this.getCurrentUser();
-                    if (currentUser && currentUser.id === userId) {
-                        currentUser.unlockedAchievements.push(...newAchievements.map(a => a.id));
-                        currentUser.stats = user.stats;
-                        this.setCurrentUser(currentUser);
-                    }
-
-                    return newAchievements;
-                }
-
-                return [];
-            }
-
-            // 检查成就解锁
-            checkAchievements(user) {
-                const achievements = JSON.parse(localStorage.getItem(this.achievementsKey));
-                const newAchievements = [];
-
-                for (const achievement of achievements) {
-                    if (user.unlockedAchievements.includes(achievement.id)) {
-                        continue;
-                    }
-
-                    let unlocked = false;
-
-                    switch (achievement.conditionType) {
-                        case 'games_played':
-                            unlocked = user.stats.gamesPlayed >= achievement.conditionValue;
-                            break;
-                        case 'wpm':
-                            unlocked = user.stats.bestWPM >= achievement.conditionValue;
-                            break;
-                        case 'accuracy':
-                            unlocked = user.stats.bestAccuracy >= achievement.conditionValue;
-                            break;
-                        case 'words_completed':
-                            unlocked = user.stats.totalWordsCompleted >= achievement.conditionValue;
-                            break;
-                        case 'expert_completion':
-                            unlocked = user.difficultiesCompleted.includes('expert');
-                            break;
-                        case 'all_difficulties':
-                            unlocked = ['easy', 'medium', 'hard', 'expert'].every(diff => 
-                                user.difficultiesCompleted.includes(diff)
-                            );
-                            break;
-                    }
-
-                    if (unlocked) {
-                        newAchievements.push(achievement);
-                        // 添加成就点数
-                        user.stats.points += achievement.points;
-                    }
-                }
-
-                return newAchievements;
-            }
-
-            // 获取排行榜
-            getLeaderboard(limit = 10, sortBy = 'points') {
-                const users = this.getUsers();
-                const sortedUsers = users
-                    .map(user => this.getUserWithoutPassword(user))
-                    .sort((a, b) => b.stats[sortBy] - a.stats[sortBy])
-                    .slice(0, limit);
-
-                return sortedUsers;
-            }
-
-            // 获取所有成就
-            getAchievements() {
-                return JSON.parse(localStorage.getItem(this.achievementsKey));
-            }
-
-            // 辅助方法：移除密码字段
-            getUserWithoutPassword(user) {
-                const { password, ...userWithoutPassword } = user;
-                return userWithoutPassword;
-            }
-
-            // 简单密码哈希（实际项目中应该使用更安全的方法）
-            hashPassword(password) {
-                return btoa(password); // 注意：这只是一个简单的示例，不适用于生产环境
-            }
-
-            // 播放声音
-            playSound(soundName) {
-                this.soundManager.play(soundName);
-            }
-
-            // 设置声音音量
-            setSoundVolume(volume) {
-                this.soundManager.setVolume(volume);
-            }
-
-            // 启用/禁用声音
-            setSoundEnabled(enabled) {
-                this.soundManager.setEnabled(enabled);
-            }
-        }
-
-        // 创建全局用户管理器实例
-        const userManager = new UserManager();
-
         // 英文句子库
         const sentences = {
             easy: [
@@ -1005,27 +460,7 @@
                 "He studies hard to achieve good grades.",
                 "Water freezes at zero degrees Celsius.",
                 "My favorite color is blue.",
-                "I have a brother and a sister.",
-                "We should protect our environment.",
-                "Learning English is fun and useful.",
-                "Apples are rich in vitamins.",
-                "Birds can fly in the sky.",
-                "Summer is the hottest season of the year.",
-                "The sky is blue on a clear day.",
-                "I enjoy listening to music while working.",
-                "She has a beautiful smile.",
-                "They went to the beach last weekend.",
-                "Reading helps improve your vocabulary.",
-                "The moon shines at night.",
-                "Exercise is good for your health.",
-                "He drinks coffee every morning.",
-                "The baby is sleeping in the crib.",
-                "We need to buy some groceries.",
-                "She wears glasses to read books.",
-                "The train arrives at 3 PM.",
-                "They planted flowers in the garden.",
-                "I always brush my teeth before bed.",
-                "The teacher writes on the whiteboard."
+                "I have a brother and a sister."
             ],
             medium: [
                 "The quick brown fox jumps over the lazy dog.",
@@ -1037,27 +472,7 @@
                 "To be yourself in a world that is constantly trying to make you something else is the greatest accomplishment.",
                 "The best revenge is massive success.",
                 "If you want to live a happy life, tie it to a goal, not to people or things.",
-                "A person who never made a mistake never tried anything new.",
-                "The future belongs to those who believe in the beauty of their dreams.",
-                "Strive not to be a success, but rather to be of value.",
-                "I have not failed. I've just found 10000 ways that won't work.",
-                "The only limit to our realization of tomorrow will be our doubts of today.",
-                "It does not matter how slowly you go as long as you do not stop.",
-                "The secret of getting ahead is getting started.",
-                "Don't watch the clock; do what it does. Keep going.",
-                "The only person you are destined to become is the person you decide to be.",
-                "Believe you can and you're halfway there.",
-                "Change your thoughts and you change your world.",
-                "Success is not final, failure is not fatal: It is the courage to continue that counts.",
-                "Happiness is not something ready made. It comes from your own actions.",
-                "The best time to plant a tree was 20 years ago. The second best time is now.",
-                "You miss 100% of the shots you don't take.",
-                "Life is 10% what happens to you and 90% how you react to it.",
-                "The mind is everything. What you think you become.",
-                "Quality is not an act, it is a habit.",
-                "Our greatest weakness lies in giving up. The most certain way to succeed is always to try just one more time.",
-                "The journey of a thousand miles begins with one step.",
-                "You must be the change you wish to see in the world."
+                "A person who never made a mistake never tried anything new."
             ],
             hard: [
                 "A journey of a thousand miles begins with a single step.",
@@ -1069,27 +484,7 @@
                 "For every minute you are angry you lose sixty seconds of happiness.",
                 "Genius is one percent inspiration and ninety-nine percent perspiration.",
                 "Great minds discuss ideas; average minds discuss events; small minds discuss people.",
-                "I find that the harder I work, the more luck I seem to have.",
-                "If you look at what you have in life, you'll always have more. If you look at what you don't have in life, you'll never have enough.",
-                "If you want your children to be intelligent, read them fairy tales. If you want them to be more intelligent, read them more fairy tales.",
-                "It is our choices, Harry, that show what we truly are, far more than our abilities.",
-                "Logic will get you from A to Z; imagination will get you everywhere.",
-                "The best and most beautiful things in the world cannot be seen or even touched - they must be felt with the heart.",
-                "The difference between ordinary and extraordinary is that little extra.",
-                "The only thing necessary for the triumph of evil is for good men to do nothing.",
-                "Two things are infinite: the universe and human stupidity; and I'm not sure about the universe.",
-                "We cannot solve our problems with the same thinking we used when we created them.",
-                "Whatever you can do, or dream you can, begin it. Boldness has genius, power, and magic in it.",
-                "You have power over your mind - not outside events. Realize this, and you will find strength.",
-                "Your time is limited, so don't waste it living someone else's life. Don't be trapped by dogma - which is living with the results of other people's thinking.",
-                "The greatest glory in living lies not in never falling, but in rising every time we fall.",
-                "In the middle of difficulty lies opportunity.",
-                "Do not go where the path may lead, go instead where there is no path and leave a trail.",
-                "The only true wisdom is in knowing you know nothing.",
-                "That which does not kill us makes us stronger.",
-                "Be the change that you wish to see in the world.",
-                "Live as if you were to die tomorrow. Learn as if you were to live forever.",
-                "No act of kindness, no matter how small, is ever wasted."
+                "I find that the harder I work, the more luck I seem to have."
             ],
             expert: [
                 "The dichotomy between the subjective and objective perspectives on consciousness presents a formidable challenge to contemporary philosophy of mind.",
@@ -1101,27 +496,7 @@
                 "The Hard Problem of Consciousness concerns why and how physical processes in the brain give rise to subjective qualitative experiences.",
                 "Neuroplasticity demonstrates the brain's remarkable capacity to reorganize itself by forming new neural connections throughout life.",
                 "The correspondence theory of truth maintains that a proposition is true if it corresponds to reality, while coherence theory emphasizes internal consistency.",
-                "Existential phenomenology explores the structures of experience and consciousness from the first-person point of view.",
-                "The Turing Test, proposed by Alan Turing, evaluates a machine's ability to exhibit intelligent behavior indistinguishable from that of a human.",
-                "Moral particularism argues that ethical decisions cannot be captured by general principles but require context-sensitive judgment.",
-                "The simulation hypothesis posits that reality might be an artificial simulation, such as a computer simulation run by an advanced civilization.",
-                "Epigenetics studies heritable phenotype changes that do not involve alterations in the DNA sequence but rather modifications in gene expression.",
-                "The philosophical zombie thought experiment challenges physicalist accounts of consciousness by imagining beings physically identical to humans but lacking qualia.",
-                "String theory attempts to reconcile quantum mechanics and general relativity by positing that fundamental particles are one-dimensional vibrating strings.",
-                "Compatibilism seeks to reconcile free will with determinism by redefining freedom in terms of the absence of external constraints rather than metaphysical independence.",
-                "The extended mind thesis argues that cognitive processes extend beyond the brain to include aspects of the external environment.",
-                "Virtue epistemology focuses on intellectual virtues—traits like open-mindedness and intellectual courage—as central to knowledge acquisition.",
-                "The multiverse hypothesis suggests that our universe is but one of many universes that comprise all of physical reality.",
-                "Phenomenological reduction, or epoché, involves bracketing assumptions about the external world to focus on the structures of consciousness.",
-                "The mereological fallacy occurs when properties of the whole are erroneously attributed to its constituent parts, such as ascribing psychological predicates to brains.",
-                "Transcendental arguments attempt to establish necessary conditions for the possibility of experience, knowledge, or meaningful discourse.",
-                "The principle of sufficient reason asserts that everything must have a reason, cause, or ground for its existence or occurrence.",
-                "Eliminative materialism proposes that common-sense psychological concepts like belief and desire do not refer to anything real and should be eliminated.",
-                "The knowledge argument against physicalism uses thought experiments about color scientists to challenge reductive accounts of consciousness.",
-                "Modal realism defends the controversial view that possible worlds are just as real as the actual world, not merely abstract representations.",
-                "The sorites paradox highlights problems of vagueness by considering how many grains of sand make a heap when adding one grain at a time.",
-                "Teleosemantics attempts to naturalize mental representation by appealing to the biological functions of cognitive systems shaped by evolutionary history.",
-                "The problem of other minds questions how we can know that other beings have conscious experiences similar to our own."
+                "Existential phenomenology explores the structures of experience and consciousness from the first-person point of view."
             ]
         };
 
@@ -1171,34 +546,6 @@
         const achievementNotification = document.getElementById('achievement-notification');
         const achievementText = document.getElementById('achievement-text');
         const achievementPoints = document.getElementById('achievement-points');
-        // listener tracking for proper cleanup and to avoid duplicate listeners
-        const __listeners = [];
-        let __listenersInitialized = false;
-
-        function addListener(target, type, handler, options) {
-            if (!target) return;
-            target.addEventListener(type, handler, options);
-            __listeners.push({ target, type, handler, options });
-        }
-
-        function removeAllListeners() {
-            for (const { target, type, handler, options } of __listeners) {
-                try {
-                    target.removeEventListener(type, handler, options);
-                } catch (e) {
-                    // ignore
-                }
-            }
-            __listeners.length = 0;
-            __listenersInitialized = false;
-        }
-
-        // Ensure sentence preserves whitespace
-        sentenceElement.style.whiteSpace = 'pre-wrap';
-
-        // Sentence spans cache (to avoid rebuilding DOM on every keystroke)
-        gameState._spans = [];
-        gameState._activeIndex = -1;
 
         // 初始化应用
         function initializeApp() {
@@ -1206,154 +553,166 @@
             checkAuthStatus();
             
             // 初始化事件监听器
-            // Avoid re-adding listeners if initializeApp called multiple times
-            if (!__listenersInitialized) {
-                initializeGameEventListeners();
-                initializeNavigationEventListeners();
-                initializeModalEventListeners();
-                initializeUIEventListeners();
-                __listenersInitialized = true;
-                // Ensure listeners are removed on page unload to prevent leaks in SPA navigation
-                addListener(window, 'beforeunload', removeAllListeners);
-            }
+            initializeGameEventListeners();
+            initializeNavigationEventListeners();
+            initializeModalEventListeners();
+            initializeUIEventListeners();
         }
 
         // 检查登录状态
         function checkAuthStatus() {
-            const user = userManager.getCurrentUser();
-            if (user) {
-                currentUser = user;
-                updateUIForLoggedInUser(user);
-                // 应用用户声音设置
-                if (user.settings) {
-                    userManager.setSoundEnabled(user.settings.soundEnabled);
-                    if (user.settings.soundVolume !== undefined) {
-                        userManager.setSoundVolume(user.settings.soundVolume);
-                    }
-                }
-            }
+            // 模拟已登录用户
+            currentUser = {
+                id: '1',
+                username: '测试用户',
+                email: 'test@example.com',
+                stats: {
+                    points: 150,
+                    bestWPM: 65,
+                    bestAccuracy: 98,
+                    gamesPlayed: 12,
+                    totalWordsCompleted: 340,
+                    totalErrors: 45,
+                    totalTimePlayed: 1440
+                },
+                settings: {
+                    soundEnabled: true,
+                    highlightEnabled: true,
+                    gameDuration: 120,
+                    soundVolume: 0.5
+                },
+                unlockedAchievements: [1, 2, 4],
+                gameHistory: [],
+                difficultiesCompleted: ['easy', 'medium']
+            };
+            
+            updateUIForLoggedInUser(currentUser);
         }
 
         // 初始化游戏事件监听器
         function initializeGameEventListeners() {
-            addListener(startBtn, 'click', startGame);
-            addListener(pauseBtn, 'click', togglePause);
-            addListener(typingInput, 'input', handleTyping);
-            addListener(difficultySelect, 'change', function() {
+            startBtn.addEventListener('click', startGame);
+            pauseBtn.addEventListener('click', togglePause);
+            typingInput.addEventListener('input', handleTyping);
+            difficultySelect.addEventListener('change', function() {
                 gameState.currentDifficulty = this.value;
             });
-            addListener(playAgainBtn, 'click', function() {
+            playAgainBtn.addEventListener('click', function() {
                 hideGameOverModal();
                 showPage('home-page');
             });
-            // 分享按钮
-            addListener(shareBtn, 'click', shareResults);
+            shareBtn.addEventListener('click', shareResults);
         }
 
         // 初始化导航事件监听器
         function initializeNavigationEventListeners() {
             // 桌面端导航
-    addListener(document.getElementById('home-link'), 'click', function(e) {
-        e.preventDefault();
-        showPage('home-page');
-    });
+            document.getElementById('home-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('home-page');
+            });
 
-    addListener(document.getElementById('practice-link'), 'click', function(e) {
-        e.preventDefault();
-        showPage('practice-page');
-        loadPracticePage();
-    });
+            document.getElementById('practice-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('practice-page');
+                loadPracticePage();
+            });
 
-    addListener(document.getElementById('achievements-link'), 'click', function(e) {
-        e.preventDefault();
-        showPage('achievements-page');
-        loadAchievementsPage();
-    });
+            document.getElementById('achievements-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('achievements-page');
+                loadAchievementsPage();
+            });
 
-    addListener(document.getElementById('leaderboard-link'), 'click', function(e) {
-        e.preventDefault();
-        showPage('leaderboard-page');
-        loadLeaderboardPage();
-    });
+            document.getElementById('leaderboard-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('leaderboard-page');
+                loadLeaderboardPage();
+            });
 
-    addListener(document.getElementById('settings-link'), 'click', function(e) {
-        e.preventDefault();
-        showPage('settings-page');
-        loadSettingsPage();
-    });
+            document.getElementById('settings-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('settings-page');
+                loadSettingsPage();
+            });
 
-    // 移动端导航
-    addListener(document.getElementById('mobile-menu-btn'), 'click', toggleMobileMenu);
+            // 移动端导航
+            document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
 
-    addListener(document.querySelector('.home-mobile-link'), 'click', function(e) {
-        e.preventDefault();
-        showPage('home-page');
-        hideMobileMenu();
-    });
+            document.querySelector('.home-mobile-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('home-page');
+                hideMobileMenu();
+            });
 
-    addListener(document.querySelector('.practice-mobile-link'), 'click', function(e) {
-        e.preventDefault();
-        showPage('practice-page');
-        loadPracticePage();
-        hideMobileMenu();
-    });
+            document.querySelector('.practice-mobile-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('practice-page');
+                loadPracticePage();
+                hideMobileMenu();
+            });
 
-    addListener(document.querySelector('.achievements-mobile-link'), 'click', function(e) {
-        e.preventDefault();
-        showPage('achievements-page');
-        loadAchievementsPage();
-        hideMobileMenu();
-    });
+            document.querySelector('.achievements-mobile-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('achievements-page');
+                loadAchievementsPage();
+                hideMobileMenu();
+            });
 
-    addListener(document.querySelector('.leaderboard-mobile-link'), 'click', function(e) {
-        e.preventDefault();
-        showPage('leaderboard-page');
-        loadLeaderboardPage();
-        hideMobileMenu();
-    });
+            document.querySelector('.leaderboard-mobile-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('leaderboard-page');
+                loadLeaderboardPage();
+                hideMobileMenu();
+            });
 
-    addListener(document.querySelector('.settings-mobile-link'), 'click', function(e) {
-        e.preventDefault();
-        showPage('settings-page');
-        loadSettingsPage();
-        hideMobileMenu();
-    });
+            document.querySelector('.settings-mobile-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('settings-page');
+                loadSettingsPage();
+                hideMobileMenu();
+            });
 
-    // 移动端登录按钮
-    addListener(document.querySelector('#mobile-login-section button'), 'click', function() {
-        showAuthModal();
-        hideMobileMenu();
-    });
+            // 移动端登录按钮
+            document.querySelector('#mobile-login-section button').addEventListener('click', function() {
+                showAuthModal();
+                hideMobileMenu();
+            });
 
-    // 移动端退出按钮
-    addListener(document.getElementById('mobile-logout-btn'), 'click', function() {
-        logout();
-        hideMobileMenu();
-    });
+            // 移动端退出按钮
+            document.getElementById('mobile-logout-btn').addEventListener('click', function() {
+                logout();
+                hideMobileMenu();
+            });
         }
 
         // 初始化模态框事件监听器
         function initializeModalEventListeners() {
-            addListener(document.getElementById('login-btn'), 'click', showAuthModal);
-
-            addListener(document.getElementById('logout-btn'), 'click', logout);
-
-            addListener(document.getElementById('close-auth-modal'), 'click', hideAuthModal);
-
-            addListener(document.getElementById('login-tab'), 'click', function() { showLoginForm(); });
-            addListener(document.getElementById('register-tab'), 'click', function() { showRegisterForm(); });
-
-            addListener(document.getElementById('login-form'), 'submit', function(e) { e.preventDefault(); handleLogin(); });
-            addListener(document.getElementById('register-form'), 'submit', function(e) { e.preventDefault(); handleRegister(); });
-
-            addListener(document.getElementById('auth-modal'), 'click', function(e) { if (e.target === this) hideAuthModal(); });
-            addListener(document.getElementById('game-over-modal'), 'click', function(e) { if (e.target === this) hideGameOverModal(); });
+            document.getElementById('login-btn').addEventListener('click', showAuthModal);
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            document.getElementById('close-auth-modal').addEventListener('click', hideAuthModal);
+            document.getElementById('login-tab').addEventListener('click', showLoginForm);
+            document.getElementById('register-tab').addEventListener('click', showRegisterForm);
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleLogin();
+            });
+            document.getElementById('register-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleRegister();
+            });
+            document.getElementById('auth-modal').addEventListener('click', function(e) {
+                if (e.target === this) hideAuthModal();
+            });
+            document.getElementById('game-over-modal').addEventListener('click', function(e) {
+                if (e.target === this) hideGameOverModal();
+            });
         }
 
         // 初始化UI事件监听器
         function initializeUIEventListeners() {
             // 添加键盘快捷键
-            addListener(document, 'keydown', function(e) {
+            document.addEventListener('keydown', function(e) {
                 // Ctrl+Enter 开始/暂停游戏
                 if (e.ctrlKey && e.key === 'Enter') {
                     if (gameState.isPlaying) {
@@ -1374,26 +733,32 @@
                 if (e.altKey && e.key.toLowerCase() === 'h') {
                     showPage('home-page');
                 }
-                // Alt+P 打开练习模式
-                if (e.altKey && e.key.toLowerCase() === 'p') {
-                    showPage('practice-page');
-                    loadPracticePage();
-                }
-                // Alt+A 打开成就页面
-                if (e.altKey && e.key.toLowerCase() === 'a') {
-                    showPage('achievements-page');
-                    loadAchievementsPage();
-                }
-                // Alt+B 打开排行榜页面
-                if (e.altKey && e.key.toLowerCase() === 'b') {
-                    showPage('leaderboard-page');
-                    loadLeaderboardPage();
-                }
-                // Alt+S 打开设置页面
-                if (e.altKey && e.key.toLowerCase() === 's') {
-                    showPage('settings-page');
-                    loadSettingsPage();
-                }
+            });
+            
+            // 页脚快速链接导航
+            document.getElementById('footer-home-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('home-page');
+            });
+            document.getElementById('footer-practice-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('practice-page');
+                loadPracticePage();
+            });
+            document.getElementById('footer-achievements-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('achievements-page');
+                loadAchievementsPage();
+            });
+            document.getElementById('footer-leaderboard-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('leaderboard-page');
+                loadLeaderboardPage();
+            });
+            document.getElementById('footer-settings-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('settings-page');
+                loadSettingsPage();
             });
         }
 
@@ -1462,10 +827,10 @@
         function showLoginForm() {
             document.getElementById('login-form').classList.remove('hidden');
             document.getElementById('register-form').classList.add('hidden');
-            document.getElementById('login-tab').classList.add('text-primary', 'border-primary');
+            document.getElementById('login-tab').classList.add('text-blue-600', 'border-blue-600');
             document.getElementById('login-tab').classList.remove('text-gray-500');
             document.getElementById('register-tab').classList.add('text-gray-500');
-            document.getElementById('register-tab').classList.remove('text-primary', 'border-primary');
+            document.getElementById('register-tab').classList.remove('text-blue-600', 'border-blue-600');
             document.getElementById('auth-modal-title').textContent = '登录';
             hideAuthMessage();
         }
@@ -1474,10 +839,10 @@
         function showRegisterForm() {
             document.getElementById('login-form').classList.add('hidden');
             document.getElementById('register-form').classList.remove('hidden');
-            document.getElementById('register-tab').classList.add('text-primary', 'border-primary');
+            document.getElementById('register-tab').classList.add('text-blue-600', 'border-blue-600');
             document.getElementById('register-tab').classList.remove('text-gray-500');
             document.getElementById('login-tab').classList.add('text-gray-500');
-            document.getElementById('login-tab').classList.remove('text-primary', 'border-primary');
+            document.getElementById('login-tab').classList.remove('text-blue-600', 'border-blue-600');
             document.getElementById('auth-modal-title').textContent = '注册';
             hideAuthMessage();
         }
@@ -1507,17 +872,39 @@
             const username = document.getElementById('login-username').value;
             const password = document.getElementById('login-password').value;
             
-            const result = userManager.login(username, password);
-            
-            if (result.success) {
+            // 模拟登录成功
+            if (username && password) {
                 showAuthMessage('登录成功！', true);
-                currentUser = result.user;
+                currentUser = {
+                    id: '1',
+                    username: username,
+                    email: 'test@example.com',
+                    stats: {
+                        points: 150,
+                        bestWPM: 65,
+                        bestAccuracy: 98,
+                        gamesPlayed: 12,
+                        totalWordsCompleted: 340,
+                        totalErrors: 45,
+                        totalTimePlayed: 1440
+                    },
+                    settings: {
+                        soundEnabled: true,
+                        highlightEnabled: true,
+                        gameDuration: 120,
+                        soundVolume: 0.5
+                    },
+                    unlockedAchievements: [1, 2, 4],
+                    gameHistory: [],
+                    difficultiesCompleted: ['easy', 'medium']
+                };
+                
                 setTimeout(() => {
                     hideAuthModal();
-                    updateUIForLoggedInUser(result.user);
+                    updateUIForLoggedInUser(currentUser);
                 }, 1000);
             } else {
-                showAuthMessage(result.message, false);
+                showAuthMessage('请输入用户名和密码', false);
             }
         }
 
@@ -1534,22 +921,20 @@
                 return;
             }
             
-            const result = userManager.register({ username, email, password });
-            
-            if (result.success) {
+            // 模拟注册成功
+            if (username && email && password) {
                 showAuthMessage('注册成功！请登录', true);
                 setTimeout(() => {
                     showLoginForm();
                     document.getElementById('login-username').value = username;
                 }, 1500);
             } else {
-                showAuthMessage(result.message, false);
+                showAuthMessage('请填写所有字段', false);
             }
         }
 
         // 登出
         function logout() {
-            userManager.clearCurrentUser();
             currentUser = null;
             updateUIForLoggedOutUser();
         }
@@ -1584,11 +969,6 @@
 
         // 开始游戏
         function startGame() {
-            if (!currentUser) {
-                showAuthModal();
-                return;
-            }
-            
             if (gameState.isPlaying) {
                 // 重新开始游戏
                 resetGameState();
@@ -1596,9 +976,7 @@
             
             gameState.isPlaying = true;
             gameState.isPaused = false;
-            // determine duration (user setting > gameState.gameDuration)
-            gameState.gameDuration = (currentUser && currentUser.settings && currentUser.settings.gameDuration) ? currentUser.settings.gameDuration : gameState.gameDuration;
-            gameState.timeLeft = gameState.gameDuration;
+            gameState.timeLeft = 120;
             gameState.score = 0;
             gameState.wpm = 0;
             gameState.accuracy = 0;
@@ -1623,9 +1001,6 @@
             
             // 更新统计显示
             updateStatsDisplay();
-            
-            // 播放游戏开始音效
-            userManager.playSound('gameStart');
         }
 
         // 选择随机句子
@@ -1641,91 +1016,40 @@
 
         // 开始计时器
         function startTimer() {
-            // Stop any existing timer
-            if (gameState.timer) {
-                clearInterval(gameState.timer);
-                gameState.timer = null;
-            }
-
             gameState.startTime = Date.now();
-
-            // Use a single interval (250ms) but compute timeLeft from startTime to avoid drift
-            let lastDisplayed = null;
+            
             gameState.timer = setInterval(() => {
                 if (gameState.isPaused || !gameState.isPlaying) return;
-
-                const elapsedMs = Date.now() - gameState.startTime;
-                const remaining = Math.max(0, Math.ceil(gameState.gameDuration - (elapsedMs / 1000)));
-
-                if (remaining !== lastDisplayed) {
-                    lastDisplayed = remaining;
-                    gameState.timeLeft = remaining;
-                    timerElement.textContent = `${gameState.timeLeft}sec`;
-                    // update stats less frequently (on timer tick)
-                    calculateStats();
-                    updateStatsDisplay();
-                }
-
-                if (remaining <= 0) {
+                
+                const elapsedSeconds = Math.floor((Date.now() - gameState.startTime) / 1000);
+                gameState.timeLeft = Math.max(0, gameState.gameDuration - elapsedSeconds);
+                
+                timerElement.textContent = `${gameState.timeLeft}sec`;
+                
+                // 计算打字速度和准确率
+                calculateStats();
+                
+                if (gameState.timeLeft <= 0) {
                     endGame();
                 }
-            }, 250);
+            }, 1000);
         }
 
         // 处理输入
         function handleTyping(e) {
             if (!gameState.isPlaying || gameState.isPaused) return;
-
-            const newTyped = e.target.value;
-            const oldTyped = gameState.typedSentence;
-            const newLen = newTyped.length;
-            const oldLen = oldTyped.length;
-            const delta = newLen - oldLen;
-
-            // Only count added characters (not deletions)
-            if (delta > 0) {
-                gameState.totalChars += delta;
-                // prefer the SoundManager typing throttle if available
-                if (userManager.soundManager && typeof userManager.soundManager.playTyping === 'function') {
-                    userManager.soundManager.playTyping();
-                } else {
-                    userManager.playSound('typing');
-                }
-            }
-
-            gameState.typedSentence = newTyped;
-
-            // Update only affected spans
-            const minLen = Math.min(newLen, gameState.currentSentence.length);
-
-            // Update characters that changed
-            for (let i = 0; i < minLen; i++) {
-                if (oldTyped[i] !== newTyped[i]) {
-                    updateCharSpan(i, newTyped[i] === gameState.currentSentence[i]);
-                    if (newTyped[i] === gameState.currentSentence[i]) {
-                        gameState.correctChars++;
-                        userManager.playSound('correct');
-                    } else {
-                        userManager.playSound('error');
-                    }
-                }
-            }
-
-            // If typed beyond sentence length, mark extras as incorrect (don't create new spans)
-            if (newLen > gameState.currentSentence.length) {
-                // nothing to update in spans; count as errors
-                gameState.errors = gameState.totalChars - gameState.correctChars;
-            }
-
-            // Update active char highlight
-            updateActiveSpan(newLen);
-
+            
+            gameState.typedSentence = e.target.value;
+            
+            // 更新句子显示
+            updateSentenceDisplay();
+            
             // 计算打字速度和准确率
             calculateStats();
-
-            // 更新UI（stats already updated above）
+            
+            // 更新UI
             updateStatsDisplay();
-
+            
             // 检查是否完成句子
             if (gameState.typedSentence === gameState.currentSentence) {
                 completeSentence();
@@ -1741,11 +1065,18 @@
             gameState.wpm = elapsedTime > 0 ? Math.round(typedWords / elapsedTime) : 0;
             
             // 计算准确率
-            gameState.accuracy = gameState.totalChars > 0 ? 
-                Math.round((gameState.correctChars / gameState.totalChars) * 100) : 0;
+            let correctChars = 0;
+            for (let i = 0; i < gameState.typedSentence.length; i++) {
+                if (gameState.typedSentence[i] === gameState.currentSentence[i]) {
+                    correctChars++;
+                }
+            }
+            
+            gameState.accuracy = gameState.typedSentence.length > 0 ? 
+                Math.round((correctChars / gameState.typedSentence.length) * 100) : 0;
             
             // 计算错误数
-            gameState.errors = gameState.totalChars - gameState.correctChars;
+            gameState.errors = gameState.typedSentence.length - correctChars;
             
             // 计算分数
             const difficultyMultipliers = {
@@ -1770,57 +1101,23 @@
 
         // 更新句子显示
         function updateSentenceDisplay() {
-            // Deprecated: prefer per-span updates via updateCharSpan and updateActiveSpan
-            // Fallback: re-render spans if they don't exist
-            if (!gameState._spans || gameState._spans.length === 0) {
-                renderSentenceSpans(gameState.currentSentence);
+            let displayHTML = '';
+            
+            for (let i = 0; i < gameState.currentSentence.length; i++) {
+                if (i < gameState.typedSentence.length) {
+                    if (gameState.typedSentence[i] === gameState.currentSentence[i]) {
+                        displayHTML += `<span class="char-correct">${gameState.currentSentence[i]}</span>`;
+                    } else {
+                        displayHTML += `<span class="char-incorrect">${gameState.currentSentence[i]}</span>`;
+                    }
+                } else if (i === gameState.typedSentence.length) {
+                    displayHTML += `<span class="typing-active">${gameState.currentSentence[i]}</span>`;
+                } else {
+                    displayHTML += `<span>${gameState.currentSentence[i]}</span>`;
+                }
             }
-        }
-
-        function renderSentenceSpans(text) {
-            // Clear existing
-            sentenceElement.innerHTML = '';
-            gameState._spans = [];
-            gameState._activeIndex = -1;
-
-            for (let i = 0; i < text.length; i++) {
-                const ch = text[i];
-                const span = document.createElement('span');
-                span.className = '';
-                span.dataset.index = i;
-                // use textContent to avoid HTML injection
-                span.textContent = ch;
-                sentenceElement.appendChild(span);
-                gameState._spans.push(span);
-            }
-
-            // ensure trailing text nodes are not needed, preserve whitespace
-        }
-
-        function updateCharSpan(index, correct) {
-            const span = gameState._spans[index];
-            if (!span) return;
-            span.classList.remove('char-correct', 'char-incorrect');
-            if (correct) {
-                span.classList.add('char-correct');
-            } else {
-                span.classList.add('char-incorrect');
-            }
-        }
-
-        function updateActiveSpan(activeIndex) {
-            if (gameState._activeIndex === activeIndex) return;
-            // remove previous
-            if (gameState._activeIndex >= 0 && gameState._spans[gameState._activeIndex]) {
-                gameState._spans[gameState._activeIndex].classList.remove('typing-active');
-            }
-            // set new
-            if (activeIndex >= 0 && gameState._spans[activeIndex]) {
-                gameState._spans[activeIndex].classList.add('typing-active');
-                gameState._activeIndex = activeIndex;
-            } else {
-                gameState._activeIndex = -1;
-            }
+            
+            sentenceElement.innerHTML = displayHTML;
         }
 
         // 完成句子
@@ -1828,17 +1125,11 @@
             const wordsInSentence = gameState.currentSentence.trim().split(/\s+/).length;
             gameState.wordsCompleted += wordsInSentence;
             
-            // 播放完成音效
-            userManager.playSound('complete');
-            
             // 短暂延迟后选择新句子
             setTimeout(() => {
                 selectRandomSentence();
                 typingInput.value = '';
                 gameState.typedSentence = '';
-                // Render new sentence spans
-                renderSentenceSpans(gameState.currentSentence);
-                updateActiveSpan(0);
             }, 500);
         }
 
@@ -1851,14 +1142,10 @@
             if (gameState.isPaused) {
                 pauseBtn.innerHTML = '<i class="fa fa-play mr-2"></i> 继续';
                 typingInput.disabled = true;
-                // 播放暂停音效
-                userManager.playSound('error');
             } else {
                 pauseBtn.innerHTML = '<i class="fa fa-pause mr-2"></i> 暂停';
                 typingInput.disabled = false;
                 typingInput.focus();
-                // 播放继续音效
-                userManager.playSound('correct');
             }
         }
 
@@ -1877,9 +1164,6 @@
             
             // 保存游戏结果
             saveGameResults();
-            
-            // 播放游戏结束音效
-            userManager.playSound('gameOver');
         }
 
         // 显示游戏结束模态框
@@ -1917,40 +1201,18 @@
         function saveGameResults() {
             if (!currentUser) return;
             
-            const gameData = {
+            // 模拟保存游戏结果
+            console.log('游戏结果已保存:', {
                 difficulty: gameState.currentDifficulty,
-                duration: 120 - gameState.timeLeft,
                 score: gameState.score,
                 wpm: gameState.wpm,
                 accuracy: gameState.accuracy,
-                wordsCompleted: gameState.wordsCompleted,
-                errors: gameState.errors
-            };
+                wordsCompleted: gameState.wordsCompleted
+            });
             
-            const newAchievements = userManager.saveGameRecord(currentUser.id, gameData);
-            
-            // 更新本地用户数据
-            currentUser = userManager.getCurrentUser();
+            // 更新用户积分
+            currentUser.stats.points += gameState.score;
             updateUIForLoggedInUser(currentUser);
-            
-            // 显示新解锁的成就
-            if (newAchievements && newAchievements.length > 0) {
-                showAchievementNotification(newAchievements[0]);
-            }
-        }
-
-        // 显示成就通知
-        function showAchievementNotification(achievement) {
-            achievementText.textContent = `解锁成就: ${achievement.name}`;
-            achievementPoints.textContent = `+${achievement.points}积分`;
-            achievementNotification.classList.remove('hidden');
-            
-            // 播放成就解锁音效
-            userManager.playSound('achievement');
-            
-            setTimeout(() => {
-                achievementNotification.classList.add('hidden');
-            }, 5000);
         }
 
         // 分享成绩
@@ -1991,8 +1253,6 @@
             if (gameState.timer) {
                 clearInterval(gameState.timer);
             }
-
-            // keep listeners (not removing global listeners here). If you want full cleanup call removeAllListeners()
             
             // 更新UI
             timerElement.textContent = '120sec';
@@ -2003,95 +1263,85 @@
             errorsElement.textContent = '0';
             typingInput.value = '';
             sentenceElement.textContent = '准备好了吗?点击开始按钮,然后输入显示的英文句子.';
-            // reset spans
-            gameState._spans = [];
-            gameState._activeIndex = -1;
         }
 
         // 练习模式页面初始化
         function loadPracticePage() {
             const practicePage = document.getElementById('practice-page');
             
-            // 清空内容
-            practicePage.innerHTML = '';
-            
-            // 创建内容容器
-            const contentDiv = document.createElement('div');
-            contentDiv.className = 'bg-white rounded-2xl shadow-xl overflow-hidden';
-            contentDiv.innerHTML = `
-                <div class="bg-primary text-white p-6">
-                    <h2 class="text-2xl font-bold">练习模式</h2>
-                    <p class="opacity-90">专注于特定类型的练习</p>
-                </div>
-                
-                <div class="p-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
-                            <div class="flex items-center space-x-4">
-                                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                    <i class="fa fa-keyboard-o text-2xl"></i>
-                                </div>
-                                <div>
-                                    <h3 class="font-bold text-lg">基础打字</h3>
-                                    <p class="text-gray-600 text-sm">练习基本键位</p>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
-                            <div class="flex items-center space-x-4">
-                                <div class="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
-                                    <i class="fa fa-globe text-2xl"></i>
-                                </div>
-                                <div>
-                                    <h3 class="font-bold text-lg">英文文章</h3>
-                                    <p class="text-gray-600 text-sm">练习完整文章输入</p>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
-                            <div class="flex items-center space-x-4">
-                                <div class="w-12 h-12 rounded-full bg-danger/10 flex items-center justify-center text-danger">
-                                    <i class="fa fa-code text-2xl"></i>
-                                </div>
-                                <div>
-                                    <h3 class="font-bold text-lg">代码练习</h3>
-                                    <p class="text-gray-600 text-sm">练习编程代码输入</p>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
-                            <div class="flex items-center space-x-4">
-                                <div class="w-12 h-12 rounded-full bg-neutral/10 flex items-center justify-center text-neutral">
-                                    <i class="fa fa-trophy text-2xl"></i>
-                                </div>
-                                <div>
-                                    <h3 class="font-bold text-lg">挑战模式</h3>
-                                    <p class="text-gray-600 text-sm">限时挑战</p>
-                                </div>
-                            </div>
-                        </div>
+            practicePage.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-blue-600 text-white p-6">
+                        <h2 class="text-2xl font-bold">练习模式</h2>
+                        <p class="opacity-90">专注于特定类型的练习</p>
                     </div>
                     
-                    <div class="bg-gray-50 p-6 rounded-xl">
-                        <h3 class="font-bold text-lg mb-4">自定义练习</h3>
-                        <div class="space-y-4">
-                            <div>
-                                <label for="custom-text" class="block text-sm font-medium text-gray-700 mb-1">练习文本</label>
-                                <textarea id="custom-text" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary" rows="4" placeholder="输入自定义练习内容..."></textarea>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 cursor-pointer hover:bg-blue-50 transition-colors duration-200">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                        <i class="fa fa-keyboard-o text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-lg">基础打字</h3>
+                                        <p class="text-gray-600 text-sm">练习基本键位</p>
+                                    </div>
+                                </div>
                             </div>
-                            <button id="start-custom-practice" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-200">
-                                开始练习
-                            </button>
+                            
+                            <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 cursor-pointer hover:bg-green-50 transition-colors duration-200">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                                        <i class="fa fa-globe text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-lg">英文文章</h3>
+                                        <p class="text-gray-600 text-sm">练习完整文章输入</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 cursor-pointer hover:bg-red-50 transition-colors duration-200">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                                        <i class="fa fa-code text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-lg">代码练习</h3>
+                                        <p class="text-gray-600 text-sm">练习编程代码输入</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors duration-200">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-gray-700">
+                                        <i class="fa fa-trophy text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-lg">挑战模式</h3>
+                                        <p class="text-gray-600 text-sm">限时挑战</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-6 rounded-xl">
+                            <h3 class="font-bold text-lg mb-4">自定义练习</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="custom-text" class="block text-sm font-medium text-gray-700 mb-1">练习文本</label>
+                                    <textarea id="custom-text" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600" rows="4" placeholder="输入自定义练习内容..."></textarea>
+                                </div>
+                                <button id="start-custom-practice" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200">
+                                    开始练习
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             `;
-            
-            // 添加到页面
-            practicePage.appendChild(contentDiv);
             
             // 绑定自定义练习事件
             document.getElementById('start-custom-practice').addEventListener('click', () => {
@@ -2100,8 +1350,7 @@
                 
                 if (customText) {
                     // 切换到主页
-                    document.getElementById('home-page').classList.remove('hidden');
-                    practicePage.classList.add('hidden');
+                    showPage('home-page');
                     
                     // 重置游戏状态
                     resetGameState();
@@ -2113,24 +1362,18 @@
                     typingInput.disabled = false;
                     typingInput.focus();
                     startBtn.innerHTML = '<i class="fa fa-refresh mr-2"></i> 重新开始';
-                    startBtn.classList.remove('bg-secondary');
-                    startBtn.classList.add('bg-primary');
                     pauseBtn.classList.add('hidden');
                     
                     // 修改计时器显示
                     timerElement.textContent = "无时间限制";
                     
-                    // 显示句子 (render spans for incremental updates)
-                    gameState.currentSentence = customText;
-                    renderSentenceSpans(customText);
+                    // 显示句子
+                    sentenceElement.textContent = customText;
                     
                     // 设置游戏状态
                     gameState.startTime = new Date();
                     gameState.isPlaying = true;
                     gameState.isPaused = false;
-                    
-                    // 播放游戏开始音效
-                    userManager.playSound('gameStart');
                 } else {
                     alert('请输入练习文本');
                 }
@@ -2147,9 +1390,9 @@
                         <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
                             <i class="fa fa-lock text-gray-400 text-3xl"></i>
                         </div>
-                        <h2 class="text-2xl font-bold text-neutral mb-4">请先登录</h2>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">请先登录</h2>
                         <p class="text-gray-600 mb-6">登录后查看您的成就和进度</p>
-                        <button class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-200" id="login-from-achievements">
+                        <button class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200" id="login-from-achievements">
                             立即登录
                         </button>
                     </div>
@@ -2159,7 +1402,18 @@
                 return;
             }
             
-            const achievements = userManager.getAchievements();
+            const achievements = [
+                { id: 1, name: '打字新手', description: '完成第一局游戏', icon: 'fa-keyboard-o', medal: 'bronze', points: 10 },
+                { id: 2, name: '速度之星', description: '打字速度达到50 WPM', icon: 'fa-bolt', medal: 'silver', points: 25 },
+                { id: 3, name: '精准大师', description: '准确率达到95%', icon: 'fa-bullseye', medal: 'silver', points: 25 },
+                { id: 4, name: '百词斩', description: '累计完成100个单词', icon: 'fa-flag-checkered', medal: 'bronze', points: 15 },
+                { id: 5, name: '专家挑战者', description: '在专家难度下完成游戏', icon: 'fa-graduation-cap', medal: 'gold', points: 50 },
+                { id: 6, name: '马拉松选手', description: '完成10局游戏', icon: 'fa-road', medal: 'bronze', points: 20 },
+                { id: 7, name: '极速传说', description: '打字速度达到100 WPM', icon: 'fa-rocket', medal: 'gold', points: 100 },
+                { id: 8, name: '完美主义', description: '准确率达到100%', icon: 'fa-star', medal: 'gold', points: 50 },
+                { id: 9, name: '单词达人', description: '累计完成500个单词', icon: 'fa-trophy', medal: 'silver', points: 40 },
+                { id: 10, name: '全能玩家', description: '在所有难度下都完成游戏', icon: 'fa-globe', medal: 'gold', points: 75 }
+            ];
             
             let achievementsHTML = '';
             
@@ -2175,10 +1429,10 @@
                                 <i class="fa ${achievement.icon} text-2xl ${medalClass}"></i>
                             </div>
                             <div class="flex-1">
-                                <h3 class="font-bold ${isUnlocked ? 'text-neutral' : 'text-gray-500'}">${achievement.name}</h3>
+                                <h3 class="font-bold ${isUnlocked ? 'text-gray-800' : 'text-gray-500'}">${achievement.name}</h3>
                                 <p class="text-sm ${isUnlocked ? 'text-gray-600' : 'text-gray-400'}">${achievement.description}</p>
                                 <div class="mt-2 flex justify-between items-center">
-                                    <span class="text-xs px-2 py-1 rounded-full ${isUnlocked ? 'bg-primary/20 text-primary' : 'bg-gray-200 text-gray-500'}">
+                                    <span class="text-xs px-2 py-1 rounded-full ${isUnlocked ? 'bg-blue-200 text-blue-800' : 'bg-gray-200 text-gray-500'}">
                                         ${isUnlocked ? '已解锁' : '未解锁'}
                                     </span>
                                     <span class="text-sm font-medium ${isUnlocked ? medalClass : 'text-gray-400'}">
@@ -2197,7 +1451,7 @@
             
             achievementsPage.innerHTML = `
                 <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-                    <div class="bg-primary text-white p-6">
+                    <div class="bg-blue-600 text-white p-6">
                         <div class="flex justify-between items-center">
                             <div>
                                 <h2 class="text-2xl font-bold">成就系统</h2>
@@ -2212,7 +1466,7 @@
                     
                     <div class="p-6">
                         <div class="flex items-center justify-between mb-6">
-                            <div class="flex items-center bg-primary/10 px-4 py-2 rounded-lg">
+                            <div class="flex items-center bg-blue-100 px-4 py-2 rounded-lg">
                                 <i class="fa fa-star text-yellow-500 mr-2"></i>
                                 <span class="font-medium">${currentUser.stats.points}</span>
                                 <span class="ml-1">积分</span>
@@ -2234,13 +1488,22 @@
         function loadLeaderboardPage() {
             const leaderboardPage = document.getElementById('leaderboard-page');
             
-            const leaderboard = userManager.getLeaderboard(10, 'points');
+            const leaderboard = [
+                { username: '打字高手', stats: { points: 1250, bestWPM: 120, bestAccuracy: 99 } },
+                { username: '键盘侠', stats: { points: 980, bestWPM: 95, bestAccuracy: 98 } },
+                { username: '速度之王', stats: { points: 870, bestWPM: 110, bestAccuracy: 96 } },
+                { username: '精准射手', stats: { points: 760, bestWPM: 85, bestAccuracy: 100 } },
+                { username: '练习生', stats: { points: 650, bestWPM: 75, bestAccuracy: 97 } },
+                { username: '新手玩家', stats: { points: 540, bestWPM: 65, bestAccuracy: 95 } },
+                { username: currentUser ? currentUser.username : '你', stats: { points: currentUser ? currentUser.stats.points : 0, bestWPM: currentUser ? currentUser.stats.bestWPM : 0, bestAccuracy: currentUser ? currentUser.stats.bestAccuracy : 0 } }
+            ].sort((a, b) => b.stats.points - a.stats.points);
             
             let leaderboardHTML = '';
             
             leaderboard.forEach((user, index) => {
                 let medalClass = '';
                 let medalIcon = '';
+                let isCurrentUser = user.username === (currentUser ? currentUser.username : '你');
                 
                 if (index === 0) {
                     medalClass = 'medal-gold';
@@ -2254,37 +1517,25 @@
                 }
                 
                 leaderboardHTML += `
-                    <div class="flex items-center py-4 px-6 bg-white rounded-lg shadow-sm border border-gray-100">
+                    <div class="flex items-center py-4 px-6 bg-white rounded-lg shadow-sm border border-gray-100 ${isCurrentUser ? 'bg-blue-50 border-blue-200' : ''}">
                         <div class="w-8 text-center font-bold ${medalClass}">
                             ${medalIcon}${index + 1}
                         </div>
                         <div class="flex-1 ml-4">
-                            <div class="font-medium">${user.username}</div>
+                            <div class="font-medium ${isCurrentUser ? 'text-blue-600' : ''}">${user.username}</div>
                             <div class="text-sm text-gray-500">最佳速度: ${user.stats.bestWPM} WPM | 准确率: ${user.stats.bestAccuracy}%</div>
                         </div>
                         <div class="text-right">
-                            <div class="font-bold text-primary">${user.stats.points}</div>
+                            <div class="font-bold text-blue-600">${user.stats.points}</div>
                             <div class="text-sm text-gray-500">积分</div>
                         </div>
                     </div>
                 `;
             });
             
-            if (leaderboard.length === 0) {
-                leaderboardHTML = `
-                    <div class="text-center py-12">
-                        <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
-                            <i class="fa fa-users text-gray-400 text-3xl"></i>
-                        </div>
-                        <h3 class="text-xl font-bold text-neutral mb-2">暂无排行榜数据</h3>
-                        <p class="text-gray-600">成为第一个登榜的用户！</p>
-                    </div>
-                `;
-            }
-            
             leaderboardPage.innerHTML = `
                 <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-                    <div class="bg-primary text-white p-6">
+                    <div class="bg-blue-600 text-white p-6">
                         <h2 class="text-2xl font-bold">排行榜</h2>
                         <p class="mt-2 opacity-90">看看谁是最快的打字高手</p>
                     </div>
@@ -2307,9 +1558,9 @@
                         <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
                             <i class="fa fa-lock text-gray-400 text-3xl"></i>
                         </div>
-                        <h2 class="text-2xl font-bold text-neutral mb-4">请先登录</h2>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">请先登录</h2>
                         <p class="text-gray-600 mb-6">登录后访问设置页面</p>
-                        <button class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-200" id="login-from-settings">
+                        <button class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200" id="login-from-settings">
                             立即登录
                         </button>
                     </div>
@@ -2323,21 +1574,21 @@
             
             settingsPage.innerHTML = `
                 <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-                    <div class="bg-primary text-white p-6">
+                    <div class="bg-blue-600 text-white p-6">
                         <h2 class="text-2xl font-bold">设置</h2>
                         <p class="mt-2 opacity-90">个性化你的打字体验</p>
                     </div>
                     <div class="p-6">
                         <div class="space-y-6">
                             <div>
-                                <h3 class="text-lg font-bold text-neutral mb-4">游戏设置</h3>
+                                <h3 class="text-lg font-bold text-gray-800 mb-4">游戏设置</h3>
                                 <div class="space-y-4">
                                     <div class="flex items-center justify-between">
                                         <div>
                                             <div class="font-medium">游戏时长</div>
                                             <div class="text-sm text-gray-500">每局游戏的持续时间</div>
                                         </div>
-                                        <select id="game-duration" class="bg-gray-100 border-0 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:bg-white">
+                                        <select id="game-duration" class="bg-gray-100 border-0 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-600 focus:bg-white">
                                             <option value="60" ${userSettings.gameDuration === 60 ? 'selected' : ''}>60秒</option>
                                             <option value="120" ${userSettings.gameDuration === 120 ? 'selected' : ''}>120秒</option>
                                             <option value="180" ${userSettings.gameDuration === 180 ? 'selected' : ''}>180秒</option>
@@ -2352,7 +1603,7 @@
                                         </div>
                                         <label class="relative inline-flex items-center cursor-pointer">
                                             <input type="checkbox" id="sound-enabled" class="sr-only peer" ${userSettings.soundEnabled ? 'checked' : ''}>
-                                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                                         </label>
                                     </div>
                                     
@@ -2361,7 +1612,7 @@
                                             <div class="font-medium">音量大小</div>
                                             <div class="text-sm text-gray-500">调整音效音量</div>
                                         </div>
-                                        <input type="range" id="sound-volume" min="0" max="100" value="${(userSettings.soundVolume || 0.5) * 100}" class="w-32 accent-primary">
+                                        <input type="range" id="sound-volume" min="0" max="100" value="${(userSettings.soundVolume || 0.5) * 100}" class="w-32 accent-blue-600">
                                     </div>
                                     
                                     <div class="flex items-center justify-between">
@@ -2371,21 +1622,21 @@
                                         </div>
                                         <label class="relative inline-flex items-center cursor-pointer">
                                             <input type="checkbox" id="highlight-enabled" class="sr-only peer" ${userSettings.highlightEnabled ? 'checked' : ''}>
-                                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                                         </label>
                                     </div>
                                 </div>
                             </div>
                             
                             <div>
-                                <h3 class="text-lg font-bold text-neutral mb-4">账户设置</h3>
+                                <h3 class="text-lg font-bold text-gray-800 mb-4">账户设置</h3>
                                 <div class="space-y-4">
                                     <div class="flex items-center justify-between">
                                         <div>
                                             <div class="font-medium">用户名</div>
                                             <div class="text-sm text-gray-500">${currentUser.username}</div>
                                         </div>
-                                        <button class="px-4 py-2 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200" disabled>
+                                        <button class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all duration-200" disabled>
                                             暂不支持更改
                                         </button>
                                     </div>
@@ -2395,7 +1646,7 @@
                                             <div class="font-medium">邮箱</div>
                                             <div class="text-sm text-gray-500">${currentUser.email}</div>
                                         </div>
-                                        <button class="px-4 py-2 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200" disabled>
+                                        <button class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all duration-200" disabled>
                                             暂不支持更改
                                         </button>
                                     </div>
@@ -2405,7 +1656,7 @@
                                             <div class="font-medium">密码</div>
                                             <div class="text-sm text-gray-500">********</div>
                                         </div>
-                                        <button class="px-4 py-2 bg-gray-200 text-neutral rounded-lg hover:bg-gray-300 transition-all duration-200" disabled>
+                                        <button class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all duration-200" disabled>
                                             暂不支持更改
                                         </button>
                                     </div>
@@ -2413,7 +1664,7 @@
                             </div>
                             
                             <div class="pt-4 border-t border-gray-200">
-                                <button class="px-6 py-3 bg-danger text-white rounded-lg hover:bg-danger/90 transition-all duration-200 w-full" id="logout-from-settings">
+                                <button class="px-6 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-all duration-200 w-full" id="logout-from-settings">
                                     退出登录
                                 </button>
                             </div>
@@ -2425,19 +1676,11 @@
             // 绑定设置事件
             document.getElementById('sound-enabled').addEventListener('change', function() {
                 updateUserSetting('soundEnabled', this.checked);
-                userManager.setSoundEnabled(this.checked);
-                // 测试音效
-                if (this.checked) {
-                    userManager.playSound('correct');
-                }
             });
             
             document.getElementById('sound-volume').addEventListener('input', function() {
                 const volume = this.value / 100;
                 updateUserSetting('soundVolume', volume);
-                userManager.setSoundVolume(volume);
-                // 测试音效
-                userManager.playSound('typing');
             });
             
             document.getElementById('highlight-enabled').addEventListener('change', function() {
@@ -2456,36 +1699,11 @@
             if (!currentUser) return;
             
             currentUser.settings[key] = value;
-            userManager.updateUser(currentUser);
+            console.log('设置已更新:', key, value);
         }
 
         // 启动应用
         document.addEventListener('DOMContentLoaded', initializeApp);
-    // 页脚快速链接导航
-    document.getElementById('footer-home-link').addEventListener('click', function(e) {
-        e.preventDefault();
-        showPage('home-page');
-    });
-    document.getElementById('footer-practice-link').addEventListener('click', function(e) {
-        e.preventDefault();
-        showPage('practice-page');
-        loadPracticePage();
-    });
-    document.getElementById('footer-achievements-link').addEventListener('click', function(e) {
-        e.preventDefault();
-        showPage('achievements-page');
-        loadAchievementsPage();
-    });
-    document.getElementById('footer-leaderboard-link').addEventListener('click', function(e) {
-        e.preventDefault();
-        showPage('leaderboard-page');
-        loadLeaderboardPage();
-    });
-    document.getElementById('footer-settings-link').addEventListener('click', function(e) {
-        e.preventDefault();
-        showPage('settings-page');
-        loadSettingsPage();
-    });
     </script>
 </body>
 </html>
